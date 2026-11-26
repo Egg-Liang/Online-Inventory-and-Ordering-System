@@ -40,7 +40,12 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    "accounts", "customers", "products", "suppliers", "orders", "cart",
+    'accounts',
+    'products',
+    'cart',
+    'orders',
+    'customers',
+    'suppliers',
 ]
 AUTH_USER_MODEL = "accounts.User"
 LOGIN_URL = "login"
