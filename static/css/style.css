@@ -1,0 +1,13 @@
+body { font-family: Arial, sans-serif; margin: 0; background: #f5f6fa; }
+nav { background: #2f3640; padding: 12px 20px; }
+nav a, nav button { color: #fff; margin-right: 16px; text-decoration: none;
+                    background: none; border: none; font-size: 15px; cursor: pointer; }
+form.inline { display: inline; }
+main { max-width: 900px; margin: 24px auto; background: #fff; padding: 24px; border-radius: 8px; }
+table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+th, td { padding: 10px; border-bottom: 1px solid #ddd; text-align: left; }
+.btn, button { background: #0097e6; color: #fff; padding: 8px 14px; border: none;
+               border-radius: 4px; text-decoration: none; cursor: pointer; }
+button.danger { background: #e84118; }
+.msg { background: #dff9fb; padding: 10px; border-radius: 4px; }
+input, select { padding: 6px; margin: 4px 0; }
