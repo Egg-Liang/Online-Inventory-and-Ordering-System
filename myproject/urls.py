@@ -21,5 +21,5 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path("", include("accounts.urls")),
     path("customer/", include("customers.urls")),
-     path('cart/', include('cart.urls')),
+    path('cart/', include('cart.urls')),
 ]
