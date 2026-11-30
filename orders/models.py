@@ -7,18 +7,18 @@ from datetime import datetime
 class Order(models.Model):
     """订单主表"""
     STATUS_CHOICES = (
-        ('Pending', '待处理'),
-        ('Processing', '处理中'),
-        ('Shipped', '已发货'),
-        ('Completed', '已完成'),
-        ('Cancelled', '已取消'),
+        ('Pending', 'Pending'),
+        ('Processing', 'Processing'),
+        ('Ready', 'Ready'),
+        ('Completed', 'Completed'),
+        ('Cancelled', 'Cancelled'),
     )
     
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='orders')
     order_number = models.CharField(max_length=30, unique=True, blank=True) # 订单号
     full_name = models.CharField(max_length=100) # 收货人姓名
     phone = models.CharField(max_length=20)      # 联系电话
-    address = models.TextField()                 # 收货地址
+    notes = models.CharField(max_length=255, blank=True, null=True)                # 收货地址
     
     total_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0.00) # 最终总价
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='Pending')

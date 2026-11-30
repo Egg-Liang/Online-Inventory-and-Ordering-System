@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2 class="fw-bold mb-1">Checkout</h2>
+<p class="text-muted mb-4">Enter your contact details</p>
+
+<!-- 红色错误提示框 -->
+<div class="alert alert-danger py-2">Please fix the errors below.</div>
+
+<div class="row">
+    <div class="col-md-7">
+        <div class="card border-0 shadow-sm p-4">
+            <form method="POST" action="{% url 'checkout' %}">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Full name</label>
+                    <input type="text" name="full_name" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Phone</label>
+                    <!-- 故意加个红色边框模仿你的截图 -->
+                    <input type="text" name="phone" class="form-control is-invalid" required>
+                    <div class="invalid-feedback">Enter a valid phone number, e.g. 0123456789</div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label fw-bold small">Notes (optional)</label>
+                    <input type="text" name="notes" class="form-control">
+                </div>
+                <button type="submit" class="btn btn-primary px-4 py-2">Place order</button>
+                <a href="{% url 'cart_detail' %}" class="btn btn-outline-secondary px-4 py-2 ms-2">Back to cart</a>
+            </form>
+        </div>
+    </div>
+    
+    <!-- 右侧账单 -->
+    <div class="col-md-5">
+        <div class="card border-0 shadow-sm p-4">
+            <h5 class="fw-bold mb-4">Order summary</h5>
+            {% for item in cart.items.all %}
+            <div class="d-flex justify-content-between mb-2 small">
+                <span>{{ item.product_name }} x {{ item.quantity }}</span>
+                <span>RM {{ item.get_total_price }}</span>
+            </div>
+            {% endfor %}
+            <hr>
+            <div class="d-flex justify-content-between mt-3">
+                <span class="fw-bold">Total</span>
+                <span class="fw-bold">RM {{ cart.get_total_price }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

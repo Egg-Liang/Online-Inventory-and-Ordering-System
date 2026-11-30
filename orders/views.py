@@ -3,6 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from .models import Order, OrderItem
 from cart.models import Cart, CartItem  # 借用你写的购物车模块
+from django.db.models import Q 
 
 @login_required
 def checkout(request):
@@ -18,14 +19,14 @@ def checkout(request):
         # 1. 获取用户填写的收货信息
         full_name = request.POST.get('full_name')
         phone = request.POST.get('phone')
-        address = request.POST.get('address')
+        notes = request.POST.get('notes')
 
         # 2. 创建订单主表记录
         order = Order.objects.create(
             user=request.user,
             full_name=full_name,
             phone=phone,
-            address=address,
+            notes=notes,
             total_amount=cart.get_total_price # 借用购物车算好的总价
         )
 
@@ -42,7 +43,8 @@ def checkout(request):
         cart.items.all().delete()
 
         messages.success(request, f"订单 {order.order_number} 创建成功！")
-        return redirect('order_detail', order_id=order.id) # 跳转到订单详情页
+        # 结账成功后跳转到成功页
+        return render(request, 'orders/order_success.html', {'order': order})
 
     # 如果是 GET 请求，展示结账页面（填地址）
     return render(request, 'orders/checkout.html', {'cart': cart})
@@ -50,14 +52,28 @@ def checkout(request):
 
 @login_required
 def order_list(request):
-    """查看我的订单列表（客户看自己的，老板看全部）"""
-    if request.user.is_staff: # 如果登录的是员工或老板
+    """查看我的订单列表（支持搜索和筛选）"""
+    if request.user.is_staff:
         orders = Order.objects.all().order_by('-created_at')
-    else: # 如果是普通客户
+    else:
         orders = Order.objects.filter(user=request.user).order_by('-created_at')
         
-    return render(request, 'orders/order_list.html', {'orders': orders})
+    # 获取前端传过来的搜索词 (q) 和 状态 (status)
+    query = request.GET.get('q')
+    status = request.GET.get('status')
 
+    # 如果有搜索词，去订单号和客户名字里找
+    if query:
+        orders = orders.filter(
+            Q(order_number__icontains=query) | 
+            Q(full_name__icontains=query)
+        )
+        
+    # 如果有选状态，就筛选状态
+    if status:
+        orders = orders.filter(status=status)
+
+    return render(request, 'orders/order_list.html', {'orders': orders})
 
 @login_required
 def order_detail(request, order_id):

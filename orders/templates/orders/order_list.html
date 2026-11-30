@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2 class="fw-bold mb-1">My Orders</h2>
+<p class="text-muted mb-4">Your recent orders</p>
+
+<div class="card border-0 shadow-sm p-4">
+    <div class="card border-0 shadow-sm p-4">
+    
+    <!-- 👇 加入这段搜索表单 -->
+    <form method="GET" action="{% url 'order_list' %}" class="row mb-4">
+        <div class="col-md-5">
+            <label class="form-label small fw-bold">Search</label>
+            <input type="text" name="q" class="form-control" placeholder="Search by order number or customer" value="{{ request.GET.q }}">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-bold">Status</label>
+            <select name="status" class="form-select">
+                <option value="">All statuses</option>
+                <option value="Pending" {% if request.GET.status == 'Pending' %}selected{% endif %}>Pending</option>
+                <option value="Processing" {% if request.GET.status == 'Processing' %}selected{% endif %}>Preparing</option>
+                <option value="Ready" {% if request.GET.status == 'Ready' %}selected{% endif %}>Ready for Pickup</option>
+                <option value="Completed" {% if request.GET.status == 'Completed' %}selected{% endif %}>Completed</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary w-100">Search</button>
+        </div>
+    </form>
+    <!-- 👆 搜索表单结束 -->
+
+    <table class="table align-middle mb-0">
+        <thead class="text-muted" style="background-color: #f8f9fa;">
+            <tr>
+                <th>Order</th>
+                <th>Date</th>
+                <th>Items</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+            <tr>
+                <td>#{{ order.order_number }}</td>
+                <td>{{ order.created_at|date:"d M Y" }}</td>
+                <td>{{ order.items.count }}</td> <!-- 统计商品件数 -->
+                <td>RM {{ order.total_amount }}</td>
+                <td>
+                    <!-- 漂亮的状态标签 -->
+                    {% if order.status == 'Pending' %}
+                        <span class="badge bg-warning text-dark">Pending</span>
+                    {% elif order.status == 'Processing' %}
+                        <span class="badge bg-primary">Preparing</span>
+                    {% elif order.status == 'Ready' %}
+                        <span class="badge bg-info text-dark">Ready</span>
+                    {% elif order.status == 'Completed' %}
+                        <span class="badge bg-success">Completed</span>
+                    {% else %}
+                        <span class="badge bg-danger">Cancelled</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{% url 'order_detail' order.id %}" class="text-primary text-decoration-none fw-bold">Track order</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="text-center py-4 text-muted">You have no orders yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+
+{% endblock %}

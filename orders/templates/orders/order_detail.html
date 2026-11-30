@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .tracking-card { border-radius: 12px; border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    /* 自定义进度条样式 */
+    .track { position: relative; background-color: #e9ecef; height: 4px; width: 100%; margin-bottom: 20px; }
+    .track .progress-bar-custom { position: absolute; height: 4px; background-color: #198754; transition: width 0.3s; }
+    .step { text-align: center; position: relative; z-index: 2; }
+    .step-icon { width: 40px; height: 40px; border-radius: 50%; background-color: #e9ecef; color: #adb5bd; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; font-size: 1.2rem; }
+    .step.active .step-icon { background-color: #198754; color: white; }
+    .step.active .step-text { font-weight: bold; color: #198754; }
+    .step-text { font-size: 0.85rem; color: #6c757d; }
+    .step-date { font-size: 0.75rem; color: #adb5bd; }
+</style>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-0">Order #{{ order.order_number }}</h2>
+            <p class="text-muted">Track the progress of your order</p>
+        </div>
+        <a href="{% url 'order_list' %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back to Orders</a>
+    </div>
+
+    <!-- 进度条卡片 -->
+    <div class="card tracking-card p-4 mb-4">
+        <div class="track">
+            {% if order.status == 'Pending' %}
+                <div class="progress-bar-custom" style="width: 0%;"></div>
+            {% elif order.status == 'Processing' %}
+                <div class="progress-bar-custom" style="width: 38%;"></div>
+            {% elif order.status == 'Ready' %}
+                <div class="progress-bar-custom" style="width: 63%;"></div>
+            {% elif order.status == 'Completed' %}
+                <div class="progress-bar-custom" style="width: 100%;"></div>
+            {% endif %}
+        </div>
+        
+        <!-- 进度条节点 -->
+        <div class="row">
+            <div class="col-3 step {% if order.status != 'Pending' and order.status != 'Cancelled' %}active{% endif %}">
+                <div class="step-icon"><i class="bi bi-check-lg"></i></div>
+                <div class="step-text">Order Placed</div>
+                <div class="step-date">{{ order.created_at|date:"M d, Y" }}</div>
+            </div>
+            <div class="col-3 step {% if order.status == 'Processing' or order.status == 'Ready' or order.status == 'Completed' %}active{% endif %}">
+                <div class="step-icon"><i class="bi bi-box"></i></div>
+                <div class="step-text">Processing</div>
+            </div>
+            <div class="col-3 step {% if order.status == 'Ready' or order.status == 'Completed' %}active{% endif %}">
+                <div class="step-icon"><i class="bi bi-shop"></i></div>
+                <div class="step-text">Ready for Pickup</div>
+            </div>
+            <div class="col-3 step {% if order.status == 'Completed' %}active{% endif %}">
+                <div class="step-icon"><i class="bi bi-bag-check"></i></div>
+                <div class="step-text">Picked Up</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- 左侧：商品明细 -->
+        <div class="col-md-8">
+            <div class="card tracking-card p-4 mb-4">
+                <h5 class="fw-bold mb-3">Order Items</h5>
+                <table class="table align-middle">
+                    <tbody>
+                        {% for item in order.items.all %}
+                        <tr>
+                            <td>
+                                <div class="bg-secondary text-white rounded d-flex align-items-center justify-content-center me-3" style="width:50px; height:50px;">
+                                    <i class="bi bi-box-seam"></i>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="fw-bold d-block">{{ item.product_name }}</span>
+                                <span class="text-muted small">Qty: {{ item.quantity }}</span>
+                            </td>
+                            <td class="text-end fw-bold">RM {{ item.price }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 右侧：追踪信息 + 员工管理框 -->
+        <div class="col-md-4">
+            <div class="card tracking-card p-4 mb-4">
+                <h5 class="fw-bold mb-3">Tracking Details</h5>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Order No.</span>
+                    <span class="fw-bold">#{{ order.order_number }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Status</span>
+                    <span class="badge bg-primary">{{ order.status }}</span>
+                </div>
+                <hr>
+                <h6 class="fw-bold mt-3">Pickup Info</h6>
+                <p class="text-muted small mb-0">{{ order.full_name }}</p>
+                <p class="text-muted small">{{ order.phone }}</p>
+                <p class="text-muted small">Store Pickup - Main Branch</p>
+            </div>
+
+            <!-- 👇 员工/老板专属的管理框，放在这里刚刚好！ -->
+            {% if request.user.is_staff %}
+            <div class="card border-0 shadow-sm p-4 mb-4">
+                <h6 class="fw-bold mb-3">Admin Actions</h6>
+                <form method="POST" action="{% url 'update_order_status' order.id %}">
+                    {% csrf_token %}
+                    <label class="form-label small text-muted">Update status to</label>
+                    <select name="status" class="form-select mb-3">
+                        <option value="Pending" {% if order.status == 'Pending' %}selected{% endif %}>Pending</option>
+                        <option value="Processing" {% if order.status == 'Processing' %}selected{% endif %}>Preparing</option>
+                        <option value="Ready" {% if order.status == 'Ready' %}selected{% endif %}>Ready for Pickup</option>
+                        <option value="Completed" {% if order.status == 'Completed' %}selected{% endif %}>Completed</option>
+                    </select>
+                    <button type="submit" class="btn btn-primary w-100 mb-2">Update status</button>
+                    <button type="button" class="btn btn-danger w-100">Cancel order</button>
+                </form>
+            </div>
+            {% endif %}
+            <!-- 👆 管理框结束 -->
+
+        </div>
+    </div>
+</div>
+{% endblock %}

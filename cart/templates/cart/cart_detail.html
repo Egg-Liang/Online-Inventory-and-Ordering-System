@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2 class="fw-bold mb-1">Shopping Cart</h2>
+<p class="text-muted mb-4">Review the items in your cart</p>
+
+<!-- 绿色提示框 (假装刚加了商品) -->
+<div class="alert alert-success py-2">Item added to cart.</div>
+
+<div class="row">
+    <!-- 左侧：商品表格 -->
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm p-3">
+            <table class="table align-middle mb-0">
+                <thead class="text-muted">
+                    <tr>
+                        <th>Product</th>
+                        <th>Price</th>
+                        <th>Quantity</th>
+                        <th>Subtotal</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in cart.items.all %}
+                    <tr>
+                        <td>{{ item.product_name }}</td>
+                        <td>RM {{ item.unit_price }}</td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <button class="btn btn-sm btn-outline-secondary">-</button>
+                                <span class="mx-2">{{ item.quantity }}</span>
+                                <button class="btn btn-sm btn-outline-secondary">+</button>
+                            </div>
+                        </td>
+                        <td class="fw-bold">RM {{ item.get_total_price }}</td>
+                        <td><a href="{% url 'remove_cart_item' item.id %}" class="text-danger text-decoration-none">Remove</a></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="text-center py-4 text-muted">Your cart is empty.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 右侧：订单汇总 -->
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-4">
+            <h5 class="fw-bold mb-4">Order summary</h5>
+            <div class="d-flex justify-content-between mb-2">
+                <span class="text-muted">Items</span>
+                <span>{{ cart.get_total_quantity }}</span>
+            </div>
+            <div class="d-flex justify-content-between mb-3">
+                <span class="text-muted">Subtotal</span>
+                <span>RM {{ cart.get_total_price }}</span>
+            </div>
+            <hr>
+            <div class="d-flex justify-content-between mb-4">
+                <span class="fw-bold">Total</span>
+                <span class="fw-bold">RM {{ cart.get_total_price }}</span>
+            </div>
+            <a href="{% url 'checkout' %}" class="btn btn-primary w-100 py-2">Proceed to checkout</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
