@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Welcome, {{ user.username }}</h2>
+<p>Your role: <strong>{{ user.get_role_display }}</strong></p>
+{% if user.role == "owner" %}
+  <p>You can manage users, inventory and orders.</p>
+{% elif user.role == "staff" %}
+  <p>You can manage inventory and orders.</p>
+{% else %}
+  <p>You can place orders and view your invoices.</p>
+{% endif %}
+{% endblock %}

@@ -37,5 +37,32 @@
         {% endblock %}
     </div>
 
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Inventory & Ordering</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<nav>
+  {% if user.is_authenticated %}
+    <a href="{% url 'dashboard' %}">Home</a>
+    {% if user.role == "owner" %}
+      <a href="{% url 'user_list' %}">Manage Users</a>
+    {% endif %}
+    <form method="post" action="{% url 'logout' %}" class="inline">
+      {% csrf_token %}<button>Logout ({{ user.username }})</button>
+    </form>
+  {% else %}
+    <a href="{% url 'login' %}">Login</a>
+    <a href="{% url 'register' %}">Register</a>
+  {% endif %}
+</nav>
+<main>
+  {% for m in messages %}<p class="msg">{{ m }}</p>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
 </body>
 </html>

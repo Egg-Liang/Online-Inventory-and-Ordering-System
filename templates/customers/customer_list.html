@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Customers</h2>
+<form method="get"><input name="q" value="{{ q }}" placeholder="Search name or email">
+  <button>Search</button> <a class="btn" href="{% url 'customer_create' %}">+ Add Customer</a></form>
+<table>
+  <tr><th>Username</th><th>Name</th><th>Email</th><th>Phone</th><th>Actions</th></tr>
+  {% for c in customers %}
+  <tr>
+    <td>{{ c.user.username }}</td>
+    <td>{{ c.user.get_full_name }}</td>
+    <td>{{ c.user.email }}</td>
+    <td>{{ c.user.phone }}</td>
+    <td>
+      <a href="{% url 'customer_update' c.pk %}">Edit</a>
+      {% if user.role == "owner" %}<a href="{% url 'customer_delete' c.pk %}">Delete</a>{% endif %}
+    </td>
+  </tr>
+  {% empty %}<tr><td colspan="5">No customers found.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}
