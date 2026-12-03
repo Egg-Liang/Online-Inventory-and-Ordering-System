@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{{ order.reference }}{% endblock %}
+{% block content %}
+<div class="st-head">
+  <div>
+    <h1 class="st-title">Purchase Order {{ order.reference }}</h1>
+    <p class="st-sub">{{ order.supplier_name }}</p>
+  </div>
+</div>
+
+<div class="st-card st-card--pad">
+  <div class="st-meta">
+    <div><div class="st-meta__k">Order date</div><div class="st-meta__v">{{ order.order_date|date:"d M Y" }}</div></div>
+    <div><div class="st-meta__k">Expected delivery</div><div class="st-meta__v">{{ order.expected_delivery|date:"d M Y"|default:"-" }}</div></div>
+    {% if order.received_date %}<div><div class="st-meta__k">Received</div><div class="st-meta__v">{{ order.received_date|date:"d M Y" }}</div></div>{% endif %}
+    <div><div class="st-meta__k">Status</div><div class="st-meta__v">{% include "suppliers/_po_badge.html" %}</div></div>
+  </div>
+
+  <div class="st-table-wrap"><table class="st-table">
+    <thead><tr><th>Product</th><th class="st-num">Quantity</th><th class="st-num">Unit cost</th><th class="st-num">Subtotal</th></tr></thead>
+    <tbody>
+    {% for item in order.items.all %}
+      <tr><td>{{ item.product_name }}</td><td class="st-num">{{ item.quantity }}</td><td class="st-num">RM {{ item.unit_cost|floatformat:"2g" }}</td><td class="st-num">RM {{ item.subtotal|floatformat:"2g" }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <div class="st-total">Total: RM {{ order.total|floatformat:"2g" }}</div>
+
+  <div class="st-btn-row">
+    {% if order.is_open %}
+      <a class="st-btn st-btn--primary" href="{% url 'suppliers:po_receive' order.pk %}"
+         data-confirm-title="Mark as received?"
+         data-confirm-message="Confirm that the delivery has arrived. The ordered quantities will be added to product stock."
+         data-confirm-label="Mark as received" data-confirm-class="st-btn--primary">Mark as received</a>
+      <a class="st-btn st-btn--ghost" href="{% url 'suppliers:po_edit' order.pk %}">Edit</a>
+      <a class="st-btn st-btn--danger" href="{% url 'suppliers:po_cancel' order.pk %}"
+         data-confirm-title="Cancel order?"
+         data-confirm-message="Cancel purchase order {{ order.reference }}? Product stock will not change."
+         data-confirm-label="Cancel order" data-confirm-class="st-btn--danger">Cancel order</a>
+    {% endif %}
+    <a class="st-btn st-btn--ghost" href="{% url 'suppliers:po_list' %}">Back</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Purchase Orders{% endblock %}
+{% block content %}
+<div class="st-head">
+  <div>
+    <h1 class="st-title">Purchase Orders</h1>
+    <p class="st-sub">Record the orders placed with suppliers</p>
+  </div>
+  <div class="st-head__actions"><a class="st-btn st-btn--primary" href="{% url 'suppliers:po_create' %}">Record Purchase Order</a></div>
+</div>
+
+<form class="st-toolbar st-toolbar--filters" method="get">
+  <div class="st-field"><label for="q">Search</label><input type="search" id="q" name="q" value="{{ q }}" placeholder="Search by PO number or supplier"></div>
+  <div class="st-field st-field--select"><label for="status">Status</label>
+    <select id="status" name="status" data-auto-submit>
+      <option value="">All statuses</option>
+      {% for value, label in statuses %}<option value="{{ value }}"{% if value == selected_status %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+</form>
+
+<div class="st-table-wrap"><table class="st-table">
+  <thead><tr><th>PO no.</th><th>Supplier</th><th>Order date</th><th>Expected delivery</th><th>Items</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead>
+  <tbody>
+  {% for o in orders %}
+    <tr>
+      <td>{{ o.reference }}</td>
+      <td>{{ o.supplier_name }}</td>
+      <td>{{ o.order_date|date:"d M Y" }}</td>
+      <td>{{ o.expected_delivery|date:"d M Y"|default:"-" }}</td>
+      <td>{{ o.item_count }}</td>
+      <td>RM {{ o.order_total|default:0|floatformat:"2g" }}</td>
+      <td>{% include "suppliers/_po_badge.html" with order=o %}</td>
+      <td><div class="st-row-actions">
+        <a class="st-link" href="{% url 'suppliers:po_detail' o.pk %}">View</a>
+        {% if o.status == "ordered" %}<a class="st-link" href="{% url 'suppliers:po_edit' o.pk %}">Edit</a>{% endif %}
+      </div></td>
+    </tr>
+  {% empty %}
+    <tr><td class="st-empty" colspan="8">No purchase orders found.</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

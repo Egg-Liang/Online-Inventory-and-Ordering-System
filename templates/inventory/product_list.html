@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Products{% endblock %}
+{% block content %}
+<div class="st-head">
+  <div>
+    <h1 class="st-title">Manage Products</h1>
+    <p class="st-sub">View, add, edit and delete products</p>
+  </div>
+  <div class="st-head__actions"><a class="st-btn st-btn--primary" href="{% url 'inventory:product_add' %}">Add Product</a></div>
+</div>
+
+{% if low_stock_count %}
+  <div class="st-alert st-alert--error">{{ low_stock_count }} product{{ low_stock_count|pluralize }} {{ low_stock_count|pluralize:"is,are" }} at or below {{ low_stock_count|pluralize:"its,their" }} low-stock level.</div>
+{% endif %}
+
+<form class="st-toolbar st-toolbar--filters" method="get">
+  <div class="st-field"><label for="q">Search</label><input type="search" id="q" name="q" value="{{ q }}" placeholder="Search by product name"></div>
+  <div class="st-field st-field--select"><label for="category">Category</label>
+    <select id="category" name="category" data-auto-submit>
+      <option value="">All categories</option>
+      {% for c in categories %}<option value="{{ c.pk }}"{% if selected_category == c.pk|stringformat:"d" %} selected{% endif %}>{{ c.name }}</option>{% endfor %}
+    </select>
+  </div>
+</form>
+
+<div class="st-table-wrap"><table class="st-table">
+  <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Low-stock level</th><th>Status</th><th>Actions</th></tr></thead>
+  <tbody>
+  {% for p in products %}
+    <tr>
+      <td>{{ p.name }}</td>
+      <td>{{ p.category.name|default:"-" }}</td>
+      <td>RM {{ p.price|floatformat:"2g" }}</td>
+      <td>{{ p.stock_quantity }}</td>
+      <td>{{ p.low_stock_level }}</td>
+      <td>{% if p.is_low_stock %}<span class="st-badge st-badge--red">Low stock</span>{% else %}<span class="st-badge st-badge--green">In stock</span>{% endif %}</td>
+      <td><div class="st-row-actions">
+        <a class="st-link" href="{% url 'inventory:product_edit' p.pk %}">Edit</a>
+        <a class="st-link st-link--danger" href="{% url 'inventory:product_delete' p.pk %}"
+           data-confirm-title="Delete product?"
+           data-confirm-message="Are you sure you want to delete {{ p.name }}? This action cannot be undone."
+           data-confirm-label="Delete" data-confirm-class="st-btn--danger">Delete</a>
+      </div></td>
+    </tr>
+  {% empty %}
+    <tr><td class="st-empty" colspan="7">No products found.</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

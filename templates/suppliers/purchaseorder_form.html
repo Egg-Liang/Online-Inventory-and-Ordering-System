@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == "edit" %}Edit Purchase Order{% else %}Record Purchase Order{% endif %}{% endblock %}
+{% block content %}
+<div class="st-head">
+  <div>
+    {% if mode == "edit" %}
+      <h1 class="st-title">Edit Purchase Order {{ order.reference }}</h1>
+      <p class="st-sub">Change the dates or items of this order</p>
+    {% else %}
+      <h1 class="st-title">Record Purchase Order</h1>
+      <p class="st-sub">Enter the order you placed with the supplier</p>
+    {% endif %}
+  </div>
+</div>
+
+{# The supplier dropdown reloads the page; it belongs to this empty GET form. #}
+{% if mode == "create" %}<form id="supplier-picker" method="get" action="{% url 'suppliers:po_create' %}"></form>{% endif %}
+
+<form method="post" novalidate>
+  {% csrf_token %}
+  <div class="st-card st-card--pad">
+    <div class="st-row-3">
+      <div class="st-field">
+        <label for="supplier">Supplier</label>
+        {% if mode == "edit" %}
+          <input type="text" id="supplier" value="{{ order.supplier_name }}" disabled>
+        {% else %}
+          <select id="supplier" name="supplier" form="supplier-picker" data-auto-submit>
+            <option value="">Select a supplier</option>
+            {% for s in suppliers %}<option value="{{ s.pk }}"{% if supplier and supplier.pk == s.pk %} selected{% endif %}>{{ s.name }}</option>{% endfor %}
+          </select>
+          <noscript><button class="st-btn st-btn--ghost" type="submit" form="supplier-picker" style="margin-top:6px">Load products</button></noscript>
+        {% endif %}
+      </div>
+      {% if po_form %}
+        {% include "components/field.html" with field=po_form.order_date %}
+        {% include "components/field.html" with field=po_form.expected_delivery %}
+      {% endif %}
+    </div>
+
+    {% if formset %}
+      {% if po_form.non_field_errors %}<div class="st-alert st-alert--error">{{ po_form.non_field_errors }}</div>{% endif %}
+      {% if formset.non_form_errors %}<div class="st-alert st-alert--error">{{ formset.non_form_errors }}</div>{% endif %}
+      {{ formset.management_form }}
+      <div class="st-table-wrap"><table class="st-table st-po-table" id="po-items">
+        <thead><tr><th>Product</th><th>Current stock</th><th>Low-stock level</th><th>Order quantity</th><th>Unit cost (RM)</th><th></th></tr></thead>
+        <tbody>
+        {% for form in formset %}
+          <tr class="item-row{% if not form.initial and not form.has_changed %} is-hidden{% endif %}">
+            <td>{{ form.product }}{% for e in form.product.errors %}<div class="st-error">{{ e }}</div>{% endfor %}</td>
+            <td class="js-stock"></td>
+            <td class="js-low"></td>
+            <td>{{ form.quantity }}{% for e in form.quantity.errors %}<div class="st-error">{{ e }}</div>{% endfor %}</td>
+            <td>{{ form.unit_cost }}{% for e in form.unit_cost.errors %}<div class="st-error">{{ e }}</div>{% endfor %}</td>
+            <td><button type="button" class="st-link st-link--danger js-remove">Remove</button></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+      <div style="margin-top:12px"><button type="button" class="st-link" id="add-item">+ Add another item</button></div>
+      <div class="st-total" id="po-total">Total: RM 0.00</div>
+
+      <div class="st-btn-row">
+        <button type="submit" class="st-btn st-btn--primary">{% if mode == "edit" %}Save changes{% else %}Save order record{% endif %}</button>
+        <a class="st-btn st-btn--ghost" href="{% if mode == 'edit' %}{% url 'suppliers:po_detail' order.pk %}{% else %}{% url 'suppliers:po_list' %}{% endif %}">Cancel</a>
+      </div>
+    {% else %}
+      <p class="st-sub">Select a supplier to load its products.</p>
+      <div class="st-btn-row"><a class="st-btn st-btn--ghost" href="{% url 'suppliers:po_list' %}">Cancel</a></div>
+    {% endif %}
+  </div>
+</form>
+{% endblock %}

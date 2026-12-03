@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Suppliers{% endblock %}
+{% block content %}
+<div class="st-head">
+  <div>
+    <h1 class="st-title">Manage Suppliers</h1>
+    <p class="st-sub">Keep a record of your suppliers</p>
+  </div>
+  <div class="st-head__actions">
+    <a class="st-btn st-btn--ghost" href="{% url 'suppliers:po_list' %}">Purchase Orders</a>
+    <a class="st-btn st-btn--primary" href="{% url 'suppliers:supplier_add' %}">Add Supplier</a>
+  </div>
+</div>
+
+<form class="st-toolbar st-toolbar--filters" method="get">
+  <div class="st-field"><label for="q">Search</label><input type="search" id="q" name="q" value="{{ q }}" placeholder="Search by supplier name"></div>
+</form>
+
+<div class="st-table-wrap"><table class="st-table">
+  <thead><tr><th>Supplier</th><th>Contact person</th><th>Phone</th><th>Email</th><th>Products</th><th>Actions</th></tr></thead>
+  <tbody>
+  {% for s in suppliers %}
+    <tr>
+      <td>{{ s.name }}</td>
+      <td>{{ s.contact_person|default:"-" }}</td>
+      <td>{{ s.phone }}</td>
+      <td>{{ s.email|default:"-" }}</td>
+      <td>{{ s.product_count }}</td>
+      <td><div class="st-row-actions">
+        <a class="st-link" href="{% url 'suppliers:supplier_edit' s.pk %}">Edit</a>
+        <a class="st-link st-link--danger" href="{% url 'suppliers:supplier_delete' s.pk %}"
+           data-confirm-title="Delete supplier?"
+           data-confirm-message="Are you sure you want to delete {{ s.name }}? This action cannot be undone."
+           data-confirm-label="Delete" data-confirm-class="st-btn--danger">Delete</a>
+      </div></td>
+    </tr>
+  {% empty %}
+    <tr><td class="st-empty" colspan="6">No suppliers found.</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

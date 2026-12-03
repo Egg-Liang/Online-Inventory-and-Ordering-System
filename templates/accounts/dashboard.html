@@ -28,7 +28,7 @@
           <tr><td>{{ p.name }}</td><td>{{ p.stock }}</td><td>{{ p.level }}</td>
               <td>{% if p.status == "low" %}<span class="st-badge st-badge--red">Low stock</span>{% else %}<span class="st-badge st-badge--amber">Reorder soon</span>{% endif %}</td></tr>
         {% empty %}
-          <tr><td colspan="4" class="st-empty">Stock levels will appear here once the Products module is connected.</td></tr>
+          <tr><td colspan="4" class="st-empty">No products are low on stock.</td></tr>
         {% endfor %}
         </tbody>
       </table></div>

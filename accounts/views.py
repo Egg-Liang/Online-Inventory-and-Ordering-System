@@ -4,6 +4,7 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Case, Count, IntegerField, Q, Value, When
 from django.shortcuts import render, redirect, get_object_or_404
 
+from inventory.models import Product
 from orders.models import Order
 from .decorators import role_required
 from .forms import RegistrationForm, UserForm
@@ -48,10 +49,13 @@ def dashboard(request):
             customers_count=User.objects.filter(role="customer").count(),
             pending_orders=Order.objects.filter(status="Pending").count(),
             recent_orders=Order.objects.order_by("-created_at")[:3],
-            # TODO (Products module): fill these in when Product has stock + reorder level fields
-            products_count=None,
-            low_stock_count=None,
-            low_stock_products=[],
+            products_count=Product.objects.count(),
+            low_stock_count=Product.objects.low_stock().count(),
+            low_stock_products=[
+                {"name": p.name, "stock": p.stock_quantity, "level": p.low_stock_level,
+                 "status": "low" if p.stock_quantity == 0 or p.stock_quantity < p.low_stock_level else "soon"}
+                for p in Product.objects.low_stock().order_by("stock_quantity")[:5]
+            ],
         )
     return render(request, "accounts/dashboard.html", ctx)
 

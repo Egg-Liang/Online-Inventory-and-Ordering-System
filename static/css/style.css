@@ -95,7 +95,7 @@ body {
 .st-field { margin-bottom: 20px; }
 .st-field label { display: block; font-size: 12px; font-weight: 600; color: var(--st-label); margin-bottom: 6px; }
 .st-field input[type="text"], .st-field input[type="email"], .st-field input[type="password"],
-.st-field input[type="tel"], .st-field input[type="number"], .st-field input[type="search"],
+.st-field input[type="tel"], .st-field input[type="number"], .st-field input[type="date"], .st-field input[type="search"],
 .st-field select, .st-field textarea, .st-input {
   width: 100%; height: 38px; padding: 0 12px; border: 1px solid var(--st-field); border-radius: 6px;
   background: #fff; color: var(--st-ink); font-family: inherit; font-size: 14px; line-height: 1.4;
@@ -171,4 +171,33 @@ body {
   .st-head { flex-direction: column; }
   .st-toolbar { flex-direction: column; align-items: stretch; }
   .st-toolbar .st-field { width: 100%; }
+}
+
+/* ---------- Inventory + Suppliers (Modules 3 and 4) ---------- */
+.st-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+.st-toolbar--filters { justify-content: flex-start; align-items: flex-end; }
+.st-toolbar--filters .st-field--select { width: 200px; }
+.st-product-layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 24px; align-items: start; }
+.st-image-box { height: 190px; border: 1px dashed var(--st-field); border-radius: 8px; background: var(--st-bg); color: var(--st-muted); font-size: 13px; display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 14px; }
+.st-image-box img { width: 100%; height: 100%; object-fit: cover; }
+.st-hidden-file { display: none; }
+.st-image-card .st-help { text-align: center; margin-top: 8px; }
+.st-meta { display: flex; flex-wrap: wrap; gap: 40px; margin-bottom: 24px; }
+.st-meta__k { font-size: 12px; color: var(--st-muted); margin-bottom: 4px; }
+.st-meta__v { font-size: 14px; font-weight: 600; }
+.st-total { text-align: right; font-size: 15px; font-weight: 600; margin-top: 16px; }
+.st-po-table td { padding-top: 6px; padding-bottom: 6px; }
+.st-po-table select, .st-po-table input { width: 100%; height: 36px; padding: 0 10px; border: 1px solid var(--st-field); border-radius: 6px; font-family: inherit; font-size: 13px; background: #fff; }
+.st-po-table tr.is-hidden { display: none; }
+.st-field input[disabled] { background: var(--st-bg); color: var(--st-muted); }
+
+/* Confirmation pop-up (native <dialog>) */
+.st-dialog { border: 0; border-radius: 12px; padding: 24px; width: 380px; max-width: calc(100vw - 32px); box-shadow: 0 20px 40px rgba(17,24,39,.25); }
+.st-dialog::backdrop { background: rgba(17, 24, 39, .45); }
+.st-dialog h2 { font-size: 18px; font-weight: 600; margin: 0 0 8px; }
+.st-dialog p { font-size: 13px; color: var(--st-muted); margin: 0 0 20px; }
+.st-dialog .st-modal__actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+@media (max-width: 800px) {
+  .st-product-layout, .st-row-3 { grid-template-columns: 1fr; }
 }

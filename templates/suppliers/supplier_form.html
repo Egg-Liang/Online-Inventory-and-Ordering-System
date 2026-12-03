@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="st-head">
+  <div>
+    <h1 class="st-title">{{ title }}</h1>
+    <p class="st-sub">{{ subtitle }}</p>
+  </div>
+</div>
+
+<form method="post" novalidate>
+  {% csrf_token %}
+  <div class="st-card st-card--pad st-form-card">
+    {% if form.non_field_errors %}<div class="st-alert st-alert--error">{{ form.non_field_errors }}</div>{% endif %}
+    {% include "components/field.html" with field=form.name %}
+    <div class="st-row-2">
+      {% include "components/field.html" with field=form.contact_person %}
+      {% include "components/field.html" with field=form.phone %}
+    </div>
+    {% include "components/field.html" with field=form.email %}
+    {% include "components/field.html" with field=form.address %}
+    <div class="st-row-2">
+      {% include "components/field.html" with field=form.typical_delivery_days %}
+    </div>
+    <div class="st-btn-row">
+      <button type="submit" class="st-btn st-btn--primary st-btn--wide">Save</button>
+      <a class="st-btn st-btn--ghost st-btn--wide" href="{{ cancel_url }}">Cancel</a>
+    </div>
+  </div>
+</form>
+{% endblock %}

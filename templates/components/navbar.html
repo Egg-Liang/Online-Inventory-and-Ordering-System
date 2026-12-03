@@ -8,9 +8,8 @@
       <a href="{% url 'dashboard' %}" class="{% if n == 'dashboard' or n == 'home' %}is-active{% endif %}">{% if user.role == "customer" %}Home{% else %}Dashboard{% endif %}</a>
 
       {% if user.role == "owner" or user.role == "staff" %}
-        {# These two links appear by themselves once the teammates name their pages product_list / supplier_list #}
-        {% url 'product_list' as products_url %}{% if products_url %}<a href="{{ products_url }}">Products</a>{% endif %}
-        {% url 'supplier_list' as suppliers_url %}{% if suppliers_url %}<a href="{{ suppliers_url }}">Suppliers</a>{% endif %}
+        <a href="{% url 'inventory:product_list' %}" class="{% if request.resolver_match.app_name == 'inventory' %}is-active{% endif %}">Products</a>
+        <a href="{% url 'suppliers:supplier_list' %}" class="{% if request.resolver_match.app_name == 'suppliers' %}is-active{% endif %}">Suppliers</a>
         <a href="{% url 'order_list' %}" class="{% if n|slice:':6' == 'order_' %}is-active{% endif %}">Orders</a>
         <a href="{% url 'customer_list' %}" class="{% if n|slice:':9' == 'customer_' %}is-active{% endif %}">Customers</a>
         <a href="{% url 'invoice_list' %}" class="{% if n|slice:':8' == 'invoice_' %}is-active{% endif %}">Invoices</a>

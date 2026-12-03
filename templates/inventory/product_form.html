@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="st-head">
+  <div>
+    <h1 class="st-title">{{ title }}</h1>
+    <p class="st-sub">{{ subtitle }}</p>
+  </div>
+</div>
+
+<form method="post" enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+  <div class="st-product-layout">
+    <div class="st-card st-card--pad">
+      {% if form.non_field_errors %}<div class="st-alert st-alert--error">{{ form.non_field_errors }}</div>{% endif %}
+      {% include "components/field.html" with field=form.name %}
+      {% include "components/field.html" with field=form.description %}
+      <div class="st-row-2">
+        {% include "components/field.html" with field=form.category %}
+        {% include "components/field.html" with field=form.supplier %}
+      </div>
+      <div class="st-row-3">
+        {% include "components/field.html" with field=form.price %}
+        {% include "components/field.html" with field=form.stock_quantity %}
+        {% include "components/field.html" with field=form.low_stock_level %}
+      </div>
+      <div class="st-btn-row">
+        <button type="submit" class="st-btn st-btn--primary st-btn--wide">Save</button>
+        <a class="st-btn st-btn--ghost st-btn--wide" href="{{ cancel_url }}">Cancel</a>
+      </div>
+    </div>
+
+    <div class="st-card st-card--pad st-image-card">
+      <h2 class="st-h2">Product image</h2>
+      <div class="st-image-box" id="image-box">
+        {% if form.instance.image %}<img src="{{ form.instance.image.url }}" alt="Product image">{% else %}No image uploaded{% endif %}
+      </div>
+      <div class="st-hidden-file">{{ form.image }}</div>
+      <button type="button" class="st-btn st-btn--primary st-btn--block" data-file-target="{{ form.image.id_for_label }}">Add / Update Image</button>
+      <div class="st-help">JPG or PNG, up to 2 MB</div>
+      {% for error in form.image.errors %}<div class="st-error">{{ error }}</div>{% endfor %}
+    </div>
+  </div>
+</form>
+{% endblock %}
