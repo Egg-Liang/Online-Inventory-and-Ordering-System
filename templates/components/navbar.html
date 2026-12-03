@@ -17,6 +17,7 @@
           <a href="{% url 'user_list' %}" class="{% if n|slice:':5' == 'user_' or n|slice:':5' == 'role_' %}is-active{% endif %}">Users</a>
         {% endif %}
       {% else %}
+        <a href="{% url 'shop' %}" class="{% if n == 'shop' %}is-active{% endif %}">Shop</a>
         <a href="{% url 'cart_detail' %}">Cart</a>
         <a href="{% url 'order_list' %}" class="{% if n|slice:':6' == 'order_' %}is-active{% endif %}">My Orders</a>
         <a href="{% url 'my_invoices' %}" class="{% if n == 'my_invoices' or n|slice:':8' == 'invoice_' %}is-active{% endif %}">My Invoices</a>

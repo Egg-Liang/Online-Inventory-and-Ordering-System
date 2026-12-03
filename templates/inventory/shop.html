@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Shop{% endblock %}
+{% block content %}
+<div class="st-head">
+  <div>
+    <h1 class="st-title">Shop</h1>
+    <p class="st-sub">Choose your products and add them to your cart</p>
+  </div>
+  <div class="st-head__actions"><a class="st-btn st-btn--ghost" href="{% url 'cart_detail' %}">View cart</a></div>
+</div>
+
+<form class="st-toolbar st-toolbar--filters" method="get">
+  <div class="st-field"><label for="q">Search</label><input type="search" id="q" name="q" value="{{ q }}" placeholder="Search products"></div>
+  <div class="st-field st-field--select"><label for="category">Category</label>
+    <select id="category" name="category" data-auto-submit>
+      <option value="">All categories</option>
+      {% for c in categories %}<option value="{{ c.pk }}"{% if selected_category == c.pk|stringformat:"d" %} selected{% endif %}>{{ c.name }}</option>{% endfor %}
+    </select>
+  </div>
+</form>
+
+{% if products %}
+<div class="st-shop-grid">
+  {% for p in products %}
+  <div class="st-card st-product">
+    <div class="st-product__img">{% if p.image %}<img src="{{ p.image.url }}" alt="{{ p.name }}">{% else %}No image{% endif %}</div>
+    <div class="st-product__body">
+      <div class="st-product__name">{{ p.name }}</div>
+      <div class="st-product__meta">{{ p.category.name|default:"" }}</div>
+      <div class="st-product__price">RM {{ p.price|floatformat:"2g" }}</div>
+      <div class="st-product__stock">{% if p.is_low_stock %}<span class="st-badge st-badge--amber">Only {{ p.stock_quantity }} left</span>{% else %}<span class="st-badge st-badge--green">In stock</span>{% endif %}</div>
+      <form method="post" action="{% url 'add_to_cart' %}" class="st-product__form">
+        {% csrf_token %}
+        <input type="hidden" name="product_id" value="{{ p.pk }}">
+        <input type="number" name="quantity" value="1" min="1" max="{{ p.stock_quantity }}" aria-label="Quantity">
+        <button type="submit" class="st-btn st-btn--primary">Add to cart</button>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="st-card st-card--pad" style="text-align:center;color:var(--st-muted)">No products available right now.</div>
+{% endif %}
+{% endblock %}

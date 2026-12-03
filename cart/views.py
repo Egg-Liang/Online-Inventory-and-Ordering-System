@@ -2,6 +2,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from .models import Cart, CartItem
 from django.contrib import messages
+from inventory.models import Product
 
 @login_required
 def cart_detail(request):
@@ -14,11 +15,17 @@ def cart_detail(request):
 def add_to_cart(request):
     """添加商品到购物车"""
     if request.method == 'POST':
-        # 这里假设前端传过来了商品名字、价格和数量
-        # (等队友的商品表做好后，这里改成通过 product_id 去数据库查)
-        product_name = request.POST.get('product_name')
-        unit_price = request.POST.get('unit_price')
-        quantity = int(request.POST.get('quantity', 1))
+        quantity = max(int(request.POST.get('quantity', 1) or 1), 1)
+        product = Product.objects.filter(pk=request.POST.get('product_id')).first()
+        if not product:
+            messages.error(request, "Product not found.")
+            return redirect('shop')
+        # name and price always come from the database, never from the browser
+        product_name = product.name
+        unit_price = product.price
+        if product.stock_quantity < quantity:
+            messages.error(request, f"Only {product.stock_quantity} of {product.name} left in stock.")
+            return redirect('shop')
 
         cart, created = Cart.objects.get_or_create(user=request.user)
         
@@ -36,8 +43,11 @@ def add_to_cart(request):
             # 如果是新加的，设置数量
             cart_item.quantity = quantity
             
+        if cart_item.quantity > product.stock_quantity:
+            cart_item.quantity = product.stock_quantity
+            messages.warning(request, f"Only {product.stock_quantity} of {product.name} in stock, so your cart was set to that amount.")
         cart_item.save()
-        messages.success(request, f"成功将 {product_name} 加入购物车！")
+        messages.success(request, f"{product_name} added to your cart.")
         
     return redirect('cart_detail') # 添加完跳回购物车页面
 

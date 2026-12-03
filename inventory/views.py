@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
@@ -90,4 +91,22 @@ def product_delete(request, pk):
         "confirm_label": "Delete",
         "confirm_class": "btn-danger",
         "cancel_url": list_url,
+    })
+
+
+@login_required
+def shop(request):
+    """Customer page: browse products that are in stock and add them to the cart."""
+    products = Product.objects.select_related("category").filter(stock_quantity__gt=0)
+    q = request.GET.get("q", "").strip()
+    category = request.GET.get("category", "").strip()
+    if q:
+        products = products.filter(name__icontains=q)
+    if category.isdigit():
+        products = products.filter(category_id=int(category))
+    return render(request, "inventory/shop.html", {
+        "products": products,
+        "categories": Category.objects.all(),
+        "q": q,
+        "selected_category": category,
     })

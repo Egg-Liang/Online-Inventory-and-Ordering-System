@@ -18,6 +18,7 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
+from inventory import views as inventory_views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -25,6 +26,7 @@ urlpatterns = [
     path("customer/", include("customers.urls")),
     path('cart/', include('cart.urls')),
     path('orders/', include('orders.urls')),
+    path('shop/', inventory_views.shop, name='shop'),
     path('products/', include('inventory.urls')),
     path('suppliers/', include('suppliers.urls')),
 ]
