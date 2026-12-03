@@ -25,3 +25,5 @@ def staff_required(view):
         return view(request, *args, **kwargs)
 
     return login_required(wrapper)
+
+
