@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Assign Roles &amp; Permissions · ShopTrack{% endblock %}
+{% block messages %}{% endblock %}
+{% block content %}
+<div class="st-head">
+  <div>
+    <h1 class="st-title">Assign Roles &amp; Permissions</h1>
+    <p class="st-sub">Choose a user, then set their role and permissions</p>
+  </div>
+</div>
+{% include "components/messages.html" %}
+
+<div class="st-split">
+  <aside class="st-card">
+    <h2 class="st-panel-title">Select user</h2>
+    <div class="st-userlist">
+      {% for u in users %}
+        <a class="st-useritem{% if selected and u.pk == selected.pk %} is-selected{% endif %}" href="?user={{ u.pk }}">
+          <span class="st-useritem__name">{{ u.get_full_name|default:u.username }}</span>
+          <span class="st-useritem__role">{{ u.get_role_display }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  </aside>
+
+  <section class="st-card">
+    {% if selected %}
+    <form method="post" id="assign-form">
+      {% csrf_token %}
+      <input type="hidden" name="user" value="{{ selected.pk }}">
+      <h2 class="st-panel-title" style="font-size:18px">{{ selected.get_full_name|default:selected.username }}</h2>
+      <div class="st-field st-select-wrap">
+        <label for="role">Role</label>
+        <select id="role" name="role">
+          {% for value, label in role_choices %}<option value="{{ value }}"{% if value == selected.role %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+
+      <h3 class="st-panel-title" style="margin-top:22px">Permissions</h3>
+      <div class="st-perms">
+        {% for key, label in permissions %}
+          <label class="st-perm"><input type="checkbox" data-perm="{{ key }}" tabindex="-1" aria-readonly="true" onclick="return false;"{% if key in selected_perms %} checked{% endif %}> {{ label }}</label>
+        {% endfor %}
+      </div>
+      <p class="st-note">Permissions follow the role you choose.</p>
+
+      <div class="st-btn-row" style="margin-top:56px">
+        <button type="submit" class="st-btn st-btn--primary">Save changes</button>
+        <a class="st-btn st-btn--ghost" href="{% url 'user_list' %}">Cancel</a>
+      </div>
+    </form>
+    {{ role_permissions|json_script:"role-perms" }}
+    <script>
+      // Preview: ticks the checkboxes that the chosen role gets (nothing is saved until you press Save)
+      (function () {
+        var map = JSON.parse(document.getElementById("role-perms").textContent);
+        var select = document.getElementById("role");
+        select.addEventListener("change", function () {
+          var allowed = map[select.value] || [];
+          document.querySelectorAll("[data-perm]").forEach(function (box) {
+            box.checked = allowed.indexOf(box.dataset.perm) !== -1;
+          });
+        });
+      })();
+    </script>
+    {% else %}
+      <p class="st-sub">There are no users yet.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

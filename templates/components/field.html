@@ -1,0 +1,6 @@
+<div class="st-field{% if field.errors %} has-error{% endif %}">
+  <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+  {{ field }}
+  {% for e in field.errors %}<div class="st-error">{{ e }}</div>{% endfor %}
+  {% if field.help_text %}<div class="st-help">{{ field.help_text }}</div>{% endif %}
+</div>

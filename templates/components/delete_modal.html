@@ -1,0 +1,11 @@
+{# Pop-up from the Figma "Delete ... Confirmation" screens. Needs: title, text, post_url, cancel_url #}
+<div class="st-overlay" role="dialog" aria-modal="true">
+  <div class="st-modal">
+    <h2>{{ title }}</h2>
+    <p>{{ text }}</p>
+    <div class="st-modal__actions">
+      <a class="st-btn st-btn--ghost" href="{{ cancel_url }}">{{ back_label|default:"Cancel" }}</a>
+      <form method="post" action="{{ post_url }}">{% csrf_token %}<button type="submit" class="st-btn st-btn--danger">{{ confirm_label|default:"Delete" }}</button></form>
+    </div>
+  </div>
+</div>

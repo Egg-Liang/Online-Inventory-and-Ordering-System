@@ -1,4 +1,5 @@
 import uuid
+from decimal import Decimal
 from django.conf import settings
 from django.db import models
 
@@ -32,15 +33,15 @@ class Invoice(models.Model):
 
     @property
     def lines(self):
-        rows = []
-        for item in self.order.items.select_related("product"):
-            rows.append({"name": item.product.name, "qty": item.quantity,
-                         "price": item.unit_price, "total": item.quantity * item.unit_price})
-        return rows
+        """Invoice rows, taken from the order items (name, qty, unit price, line total)."""
+        return [
+            {"name": i.product_name, "qty": i.quantity, "price": i.price, "total": i.get_cost()}
+            for i in self.order.items.all()
+        ]
 
     @property
     def total(self):
-        return sum(r["total"] for r in self.lines)
+        return sum((row["total"] for row in self.lines), Decimal("0.00"))
 
     def __str__(self):
         return self.invoice_no

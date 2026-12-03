@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Manage Roles · ShopTrack{% endblock %}
+{% block messages %}{% endblock %}
+{% block content %}
+<div class="st-head">
+  <div>
+    <h1 class="st-title">Manage Roles</h1>
+    <p class="st-sub">The three roles used by the system</p>
+  </div>
+  <div class="st-head__actions">
+    <a class="st-btn st-btn--ghost" href="{% url 'user_list' %}">Back to users</a>
+    <a class="st-btn st-btn--primary" href="{% url 'role_assign' %}">Assign roles</a>
+  </div>
+</div>
+{% include "components/messages.html" %}
+
+<div class="st-table-wrap"><table class="st-table">
+  <thead><tr><th>Role</th><th>Description</th><th>Users</th><th>Actions</th></tr></thead>
+  <tbody>
+  {% for r in roles %}
+    <tr>
+      <td>{{ r.name }}</td>
+      <td>{{ r.description }}</td>
+      <td>{{ r.users }}</td>
+      <td><a class="st-link" href="{% url 'role_assign' %}">Assign</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% with n=request.resolver_match.url_name %}
+<header class="st-nav">
+  <div class="st-nav__inner">
+    <a class="st-brand" href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'login' %}{% endif %}">ShopTrack</a>
+
+    {% if user.is_authenticated %}
+    <nav class="st-links" aria-label="Main">
+      <a href="{% url 'dashboard' %}" class="{% if n == 'dashboard' or n == 'home' %}is-active{% endif %}">{% if user.role == "customer" %}Home{% else %}Dashboard{% endif %}</a>
+
+      {% if user.role == "owner" or user.role == "staff" %}
+        {# These two links appear by themselves once the teammates name their pages product_list / supplier_list #}
+        {% url 'product_list' as products_url %}{% if products_url %}<a href="{{ products_url }}">Products</a>{% endif %}
+        {% url 'supplier_list' as suppliers_url %}{% if suppliers_url %}<a href="{{ suppliers_url }}">Suppliers</a>{% endif %}
+        <a href="{% url 'order_list' %}" class="{% if n|slice:':6' == 'order_' %}is-active{% endif %}">Orders</a>
+        <a href="{% url 'customer_list' %}" class="{% if n|slice:':9' == 'customer_' %}is-active{% endif %}">Customers</a>
+        <a href="{% url 'invoice_list' %}" class="{% if n|slice:':8' == 'invoice_' %}is-active{% endif %}">Invoices</a>
+        {% if user.role == "owner" %}
+          <a href="{% url 'user_list' %}" class="{% if n|slice:':5' == 'user_' or n|slice:':5' == 'role_' %}is-active{% endif %}">Users</a>
+        {% endif %}
+      {% else %}
+        <a href="{% url 'cart_detail' %}">Cart</a>
+        <a href="{% url 'order_list' %}" class="{% if n|slice:':6' == 'order_' %}is-active{% endif %}">My Orders</a>
+        <a href="{% url 'my_invoices' %}" class="{% if n == 'my_invoices' or n|slice:':8' == 'invoice_' %}is-active{% endif %}">My Invoices</a>
+      {% endif %}
+    </nav>
+
+    <div class="st-nav__right">
+      <span>{{ user.get_role_display }}</span>
+      <span class="st-nav__sep"></span>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit" class="st-logout">Log out</button></form>
+    </div>
+    {% endif %}
+  </div>
+</header>
+{% endwith %}

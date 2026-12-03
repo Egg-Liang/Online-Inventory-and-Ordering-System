@@ -17,7 +17,7 @@ def _can_view(user, invoice):
     """Owner/Staff see everything. A customer sees only their own invoice."""
     if user.role in STAFF:
         return True
-    return invoice.order.customer.user_id == user.id
+    return invoice.order.user_id == user.id
 
 
 # ---------------- Customer CRUD (Owner + Staff) ----------------
@@ -58,22 +58,29 @@ def customer_update(request, pk):
 def customer_delete(request, pk):
     customer = get_object_or_404(Customer, pk=pk)
     if request.method == "POST":
+        if customer.user.orders.exists():
+            messages.error(request, "This customer has orders and cannot be deleted.")
+            return redirect("customer_list")
         try:
             customer.user.delete()          # also deletes the Customer profile
             messages.success(request, "Customer deleted.")
         except ProtectedError:
             messages.error(request, "This customer has invoices and cannot be deleted.")
         return redirect("customer_list")
-    return render(request, "customers/customer_confirm_delete.html", {"customer": customer})
+    # GET: show the customer list with the "Delete customer?" pop-up on top (as in the design)
+    customers = Customer.objects.select_related("user").order_by("user__username")
+    return render(request, "customers/customer_list.html", {
+        "customers": customers, "q": "", "delete_target": customer,
+        "delete_text": f"Are you sure you want to delete {customer}? This action cannot be undone."})
 
 
 # ---------------- Invoices ----------------
 @login_required
 def invoice_list(request):
     if request.user.role in STAFF:
-        invoices = Invoice.objects.select_related("order__customer__user")
+        invoices = Invoice.objects.select_related("order__user")
     else:
-        invoices = Invoice.objects.filter(order__customer__user=request.user)
+        invoices = Invoice.objects.filter(order__user=request.user)
     return render(request, "customers/invoice_list.html", {"invoices": invoices.order_by("-issued_at")})
 
 
@@ -102,7 +109,9 @@ def invoice_cancel(request, pk):
         invoice.status = "cancelled"
         invoice.save()
         messages.success(request, "Invoice cancelled.")
-    return redirect("invoice_detail", pk=pk)
+        return redirect("invoice_detail", pk=pk)
+    # GET: show the invoice with the "Cancel invoice?" pop-up on top
+    return render(request, "customers/invoice_detail.html", {"invoice": invoice, "confirm_cancel": True})
 
 
 # ---------------- UNIQUE FEATURE: PDF invoice ----------------

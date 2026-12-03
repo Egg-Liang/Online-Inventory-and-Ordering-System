@@ -1,0 +1,46 @@
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @page { size: A4; margin: 2cm; }
+  body { font-family: Helvetica, Arial, sans-serif; font-size: 12px; color: #222222; }
+  h1 { color: #0b1c2c; font-size: 26px; margin-bottom: 4px; }
+  .muted { color: #666666; }
+  table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+  th { background-color: #0b1c2c; color: #ffffff; padding: 6px; text-align: left; }
+  td { padding: 6px; border-bottom: 1px solid #cccccc; }
+  .right { text-align: right; }
+  .cancelled { color: #c0392b; font-size: 18px; font-weight: bold; }
+</style>
+</head>
+<body>
+  <h1>INVOICE</h1>
+  <p class="muted">ShopTrack Online Inventory &amp; Ordering System</p>
+  {% if invoice.status == "cancelled" %}<p class="cancelled">CANCELLED</p>{% endif %}
+  <p><strong>Invoice No:</strong> {{ invoice.invoice_no }}<br/>
+     <strong>Date:</strong> {{ invoice.issued_at|date:"d M Y" }}<br/>
+     <strong>Order No:</strong> {{ invoice.order.order_number }}</p>
+  <p><strong>Bill to:</strong><br/>
+     {{ invoice.order.full_name }}<br/>
+     Phone: {{ invoice.order.phone }}<br/>
+     {{ invoice.order.user.customer_profile.address }}</p>
+  <table>
+    <tr><th>Item</th><th class="right">Qty</th><th class="right">Unit price (RM)</th><th class="right">Total (RM)</th></tr>
+    {% for l in invoice.lines %}
+    <tr>
+      <td>{{ l.name }}</td>
+      <td class="right">{{ l.qty }}</td>
+      <td class="right">{{ l.price|floatformat:2 }}</td>
+      <td class="right">{{ l.total|floatformat:2 }}</td>
+    </tr>
+    {% endfor %}
+    <tr>
+      <td colspan="3" class="right"><strong>Grand total</strong></td>
+      <td class="right"><strong>{{ invoice.total|floatformat:2 }}</strong></td>
+    </tr>
+  </table>
+  {% if invoice.order.notes %}<p><strong>Order notes:</strong> {{ invoice.order.notes }}</p>{% endif %}
+  {% if invoice.notes %}<p><strong>Notes:</strong> {{ invoice.notes }}</p>{% endif %}
+  <p class="muted">Payment is not handled by this system. Thank you for your order.</p>
+</body>
+</html>

@@ -1,9 +1,0 @@
-{% extends "base.html" %}
-{% block content %}
-<h2>Delete user?</h2>
-<p>Are you sure you want to delete <strong>{{ user_obj.username }}</strong>?</p>
-<form method="post">{% csrf_token %}
-  <button class="danger">Yes, delete</button>
-  <a href="{% url 'user_list' %}">Cancel</a>
-</form>
-{% endblock %}

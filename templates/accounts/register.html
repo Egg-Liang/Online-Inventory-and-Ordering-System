@@ -1,5 +1,19 @@
 {% extends "base.html" %}
+{% block title %}Create an account · ShopTrack{% endblock %}
 {% block content %}
-<h2>Create Customer Account</h2>
-<form method="post">{% csrf_token %}{{ form.as_p }}<button>Register</button></form>
+<div class="st-auth st-auth--tight">
+  <div class="st-card st-auth-card st-auth-card--wide">
+    <h1 class="st-auth-title">Create an account</h1>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "components/field.html" with field=form.full_name %}
+      {% include "components/field.html" with field=form.email %}
+      {% include "components/field.html" with field=form.phone %}
+      {% include "components/field.html" with field=form.password1 %}
+      {% include "components/field.html" with field=form.password2 %}
+      <button type="submit" class="st-btn st-btn--primary st-btn--block">Register</button>
+    </form>
+    <a class="st-auth-link" href="{% url 'login' %}">Already have an account? Log in</a>
+  </div>
+</div>
 {% endblock %}

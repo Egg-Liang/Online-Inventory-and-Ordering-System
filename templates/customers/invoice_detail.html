@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Invoice {{ invoice.invoice_no }} · ShopTrack{% endblock %}
+{% block messages %}{% endblock %}
+{% block content %}
+<div class="st-head">
+  <div>
+    <h1 class="st-title">Invoice {{ invoice.invoice_no }}</h1>
+    <p class="st-sub">Issued {{ invoice.issued_at|date:"d M Y" }} &middot; Order {{ invoice.order.order_number }}</p>
+  </div>
+  <div class="st-head__actions">
+    <a class="st-btn st-btn--ghost" href="{% url 'invoice_list' %}">Back</a>
+    {% if user.role != "customer" and invoice.status == "issued" %}
+      <a class="st-btn st-btn--ghost" href="{% url 'invoice_cancel' invoice.pk %}">Cancel invoice</a>
+    {% endif %}
+    <a class="st-btn st-btn--primary" href="{% url 'invoice_pdf' invoice.pk %}">Download PDF</a>
+  </div>
+</div>
+{% include "components/messages.html" %}
+
+<div class="st-card st-card--pad" style="max-width:760px">
+  <div style="display:flex;justify-content:space-between;gap:24px;margin-bottom:24px">
+    <div>
+      <div class="st-stat__label">Bill to</div>
+      <div style="font-weight:600;margin-top:4px">{{ invoice.order.full_name }}</div>
+      <div class="st-sub" style="font-size:13px">{{ invoice.order.phone }}</div>
+      {% if invoice.order.user.customer_profile.address %}<div class="st-sub" style="font-size:13px">{{ invoice.order.user.customer_profile.address }}</div>{% endif %}
+    </div>
+    <div style="text-align:right">
+      <div class="st-stat__label">Status</div>
+      <div style="margin-top:4px"><span class="st-badge {% if invoice.status == 'issued' %}st-badge--green{% else %}st-badge--gray{% endif %}">{{ invoice.get_status_display }}</span></div>
+    </div>
+  </div>
+
+  <div class="st-table-wrap"><table class="st-table">
+    <thead><tr><th>Item</th><th class="st-num">Qty</th><th class="st-num">Unit price (RM)</th><th class="st-num">Total (RM)</th></tr></thead>
+    <tbody>
+    {% for l in invoice.lines %}
+      <tr><td>{{ l.name }}</td><td class="st-num">{{ l.qty }}</td><td class="st-num">{{ l.price|floatformat:2 }}</td><td class="st-num">{{ l.total|floatformat:2 }}</td></tr>
+    {% endfor %}
+      <tr><td colspan="3" class="st-num" style="font-weight:600">Grand total</td><td class="st-num" style="font-weight:600">{{ invoice.total|floatformat:2 }}</td></tr>
+    </tbody>
+  </table></div>
+
+  {% if invoice.order.notes %}<p class="st-sub" style="margin-top:16px;font-size:13px"><strong>Order notes:</strong> {{ invoice.order.notes }}</p>{% endif %}
+  {% if invoice.notes %}<p class="st-sub" style="font-size:13px"><strong>Invoice notes:</strong> {{ invoice.notes }}</p>{% endif %}
+</div>
+
+{% if confirm_cancel %}
+  {% url 'invoice_cancel' invoice.pk as post_url %}
+  {% url 'invoice_detail' invoice.pk as cancel_url %}
+  {% include "components/delete_modal.html" with title="Cancel invoice?" text="Are you sure you want to cancel this invoice? The customer will no longer be able to use it." post_url=post_url cancel_url=cancel_url confirm_label="Cancel invoice" back_label="Go back" %}
+{% endif %}
+{% endblock %}

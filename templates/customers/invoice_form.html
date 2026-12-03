@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Create Invoice · ShopTrack{% endblock %}
+{% block content %}
+<div class="st-head">
+  <div>
+    <h1 class="st-title">Create Invoice</h1>
+    <p class="st-sub">Choose an order that does not have an invoice yet</p>
+  </div>
+</div>
+<form method="post" class="st-card st-card--pad st-form-card--narrow" novalidate>
+  {% csrf_token %}
+  {% for field in form %}{% include "components/field.html" %}{% endfor %}
+  <div class="st-btn-row">
+    <button type="submit" class="st-btn st-btn--primary st-btn--wide">Create</button>
+    <a class="st-btn st-btn--ghost st-btn--wide" href="{% url 'invoice_list' %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

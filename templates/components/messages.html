@@ -1,0 +1,1 @@
+{% if messages %}{% for m in messages %}<div class="st-alert st-alert--{{ m.level_tag|default:'info' }}" role="status">{{ m }}</div>{% endfor %}{% endif %}

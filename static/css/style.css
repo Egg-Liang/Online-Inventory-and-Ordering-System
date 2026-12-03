@@ -1,13 +1,174 @@
-body { font-family: Arial, sans-serif; margin: 0; background: #f5f6fa; }
-nav { background: #2f3640; padding: 12px 20px; }
-nav a, nav button { color: #fff; margin-right: 16px; text-decoration: none;
-                    background: none; border: none; font-size: 15px; cursor: pointer; }
-form.inline { display: inline; }
-main { max-width: 900px; margin: 24px auto; background: #fff; padding: 24px; border-radius: 8px; }
-table { width: 100%; border-collapse: collapse; margin-top: 16px; }
-th, td { padding: 10px; border-bottom: 1px solid #ddd; text-align: left; }
-.btn, button { background: #0097e6; color: #fff; padding: 8px 14px; border: none;
-               border-radius: 4px; text-decoration: none; cursor: pointer; }
-button.danger { background: #e84118; }
-.msg { background: #dff9fb; padding: 10px; border-radius: 4px; }
-input, select { padding: 6px; margin: 4px 0; }
+/* ShopTrack design system — taken from the Figma "UI Mockups" file.
+   Bootstrap is still loaded for the cart / orders / products pages written by teammates,
+   so everything new here is prefixed "st-" and does not touch Bootstrap classes. */
+
+:root {
+  --st-ink: #1f2937;
+  --st-muted: #6b7280;
+  --st-label: #374151;
+  --st-line: #e5e7eb;
+  --st-field: #d1d5db;
+  --st-bg: #f9fafb;
+  --st-nav: #111827;
+  --st-primary: #2563eb;
+  --st-primary-dark: #1d4ed8;
+  --st-danger: #dc2626;
+  --st-th: #f3f4f6;
+}
+
+body {
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  background: var(--st-bg);
+  color: var(--st-ink);
+}
+
+/* ---------- Navbar ---------- */
+.st-nav { background: var(--st-nav); height: 56px; }
+.st-nav__inner { max-width: 1200px; height: 100%; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; }
+.st-brand { color: #fff; font-size: 18px; font-weight: 600; text-decoration: none; }
+.st-brand:hover { color: #fff; }
+.st-links { display: flex; gap: 28px; margin-left: 48px; overflow-x: auto; }
+.st-links a { color: #9ca3af; font-size: 14px; text-decoration: none; white-space: nowrap; }
+.st-links a:hover { color: #fff; }
+.st-links a.is-active { color: #fff; font-weight: 600; }
+.st-nav__right { margin-left: auto; display: flex; align-items: center; color: #d1d5db; font-size: 13px; white-space: nowrap; }
+.st-nav__sep { width: 1px; height: 14px; background: #d1d5db; margin: 0 10px; }
+.st-nav__right form { margin: 0; }
+.st-logout { background: none; border: 0; padding: 0; color: #d1d5db; font: inherit; cursor: pointer; }
+.st-logout:hover { color: #fff; }
+
+/* ---------- Page ---------- */
+.st-container { max-width: 1200px; margin: 0 auto; padding: 20px 40px 48px; }
+.st-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 24px; }
+.st-title { font-size: 24px; font-weight: 600; line-height: 1.3; margin: 0 0 4px; color: var(--st-ink); }
+.st-sub { font-size: 14px; color: var(--st-muted); margin: 0; }
+.st-head__actions { display: flex; gap: 10px; flex-shrink: 0; }
+.st-h2 { font-size: 16px; font-weight: 600; margin: 0 0 12px; }
+
+.st-card { background: #fff; border: 1px solid var(--st-line); border-radius: 10px; }
+.st-card--pad { padding: 28px 32px 32px; }
+.st-form-card { max-width: 620px; }
+.st-form-card--narrow { max-width: 560px; }
+
+/* ---------- Stat cards + 2-column layout (dashboard) ---------- */
+.st-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 30px; }
+.st-stat { padding: 20px; }
+.st-stat__label { font-size: 13px; color: var(--st-muted); }
+.st-stat__value { font-size: 30px; font-weight: 600; line-height: 1.2; margin-top: 6px; }
+.st-grid-2 { display: grid; grid-template-columns: 1.12fr 1fr; gap: 56px; }
+
+/* ---------- Tables ---------- */
+.st-table-wrap { background: #fff; border: 1px solid var(--st-line); overflow-x: auto; }
+.st-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.st-table th { background: var(--st-th); color: var(--st-label); font-size: 12px; font-weight: 600; text-align: left; height: 40px; padding: 0 12px; white-space: nowrap; }
+.st-table td { height: 46px; padding: 0 12px; border-top: 1px solid var(--st-line); color: var(--st-ink); }
+.st-table .st-empty { text-align: center; color: var(--st-muted); }
+.st-row-actions { display: flex; gap: 18px; align-items: center; }
+.st-row-actions form { margin: 0; }
+.st-num { text-align: right; }
+
+/* ---------- Badges ---------- */
+.st-badge { display: inline-block; height: 22px; line-height: 22px; padding: 0 10px; border-radius: 11px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.st-badge--green { background: #dcfce7; color: #166534; }
+.st-badge--gray { background: #f3f4f6; color: #374151; }
+.st-badge--red { background: #fee2e2; color: #991b1b; }
+.st-badge--amber { background: #fef3c7; color: #92400e; }
+.st-badge--blue { background: #dbeafe; color: #1e40af; }
+
+/* ---------- Links and buttons ---------- */
+.st-link { color: var(--st-primary); font-size: 13px; font-weight: 600; text-decoration: none; background: none; border: 0; padding: 0; cursor: pointer; font-family: inherit; }
+.st-link:hover { text-decoration: underline; color: var(--st-primary); }
+.st-link--danger, .st-link--danger:hover { color: var(--st-danger); }
+
+.st-btn { display: inline-flex; align-items: center; justify-content: center; height: 36px; padding: 0 20px; border-radius: 6px; border: 1px solid transparent; font-family: inherit; font-size: 13px; font-weight: 600; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.st-btn--primary { background: var(--st-primary); color: #fff; }
+.st-btn--primary:hover { background: var(--st-primary-dark); color: #fff; }
+.st-btn--ghost { background: #fff; border-color: var(--st-field); color: var(--st-label); }
+.st-btn--ghost:hover { background: var(--st-bg); color: var(--st-label); }
+.st-btn--danger { background: var(--st-danger); color: #fff; }
+.st-btn--danger:hover { background: #b91c1c; color: #fff; }
+.st-btn--block { width: 100%; }
+.st-btn--wide { min-width: 140px; }
+.st-btn-row { display: flex; gap: 12px; margin-top: 32px; }
+
+/* ---------- Form fields ---------- */
+.st-field { margin-bottom: 20px; }
+.st-field label { display: block; font-size: 12px; font-weight: 600; color: var(--st-label); margin-bottom: 6px; }
+.st-field input[type="text"], .st-field input[type="email"], .st-field input[type="password"],
+.st-field input[type="tel"], .st-field input[type="number"], .st-field input[type="search"],
+.st-field select, .st-field textarea, .st-input {
+  width: 100%; height: 38px; padding: 0 12px; border: 1px solid var(--st-field); border-radius: 6px;
+  background: #fff; color: var(--st-ink); font-family: inherit; font-size: 14px; line-height: 1.4;
+}
+.st-field textarea { height: auto; min-height: 96px; padding: 10px 12px; resize: vertical; }
+.st-field select, select.st-input {
+  appearance: none; -webkit-appearance: none; padding-right: 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%236b7280' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center;
+}
+.st-field input::placeholder, .st-input::placeholder, .st-field textarea::placeholder { color: #9ca3af; }
+.st-field input:focus, .st-field select:focus, .st-field textarea:focus, .st-input:focus {
+  outline: none; border-color: var(--st-primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, .15);
+}
+.st-field.has-error input, .st-field.has-error select, .st-field.has-error textarea { border-color: var(--st-danger); }
+.st-error { color: var(--st-danger); font-size: 11px; margin-top: 4px; }
+.st-help { color: var(--st-muted); font-size: 11px; margin-top: 4px; }
+.st-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.st-toolbar { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 24px; }
+.st-toolbar .st-field { margin: 0; width: 320px; max-width: 100%; }
+
+/* ---------- Alerts (Django messages) ---------- */
+.st-alert { border: 1px solid; border-radius: 8px; padding: 12px; font-size: 13px; font-weight: 600; margin-bottom: 20px; }
+.st-alert--success { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+.st-alert--error { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+.st-alert--warning { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+.st-alert--info, .st-alert--debug { background: #eff6ff; border-color: #bfdbfe; color: #1e40af; }
+
+/* ---------- Login / register ---------- */
+.st-auth { display: flex; justify-content: center; padding-top: 44px; }
+.st-auth--tight { padding-top: 14px; }
+.st-auth-card { width: 100%; max-width: 360px; padding: 32px; }
+.st-auth-card--wide { max-width: 400px; }
+.st-auth-title { font-size: 22px; font-weight: 600; margin: 0 0 6px; }
+.st-auth-card--wide .st-auth-title { margin-bottom: 22px; }
+.st-auth-sub { font-size: 13px; color: var(--st-muted); margin: 0 0 24px; }
+.st-auth-card form .st-btn--block { margin-top: 8px; }
+.st-auth-link { display: block; margin-top: 24px; font-size: 13px; color: var(--st-primary); text-decoration: none; }
+.st-auth-link:hover { text-decoration: underline; }
+
+/* ---------- Delete pop-up ---------- */
+.st-overlay { position: fixed; inset: 0; z-index: 100; background: rgba(17, 24, 39, .45); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.st-modal { background: #fff; border-radius: 12px; width: 400px; max-width: 100%; padding: 28px 26px 26px; box-shadow: 0 20px 40px rgba(0, 0, 0, .2); }
+.st-modal h2 { font-size: 18px; font-weight: 600; margin: 0 0 10px; }
+.st-modal p { font-size: 13px; color: var(--st-muted); line-height: 1.5; margin: 0; }
+.st-modal__actions { display: flex; gap: 12px; margin-top: 34px; }
+.st-modal__actions .st-btn, .st-modal__actions form { flex: 1; }
+.st-modal__actions form { margin: 0; }
+.st-modal__actions form .st-btn { width: 100%; }
+
+/* ---------- Assign roles & permissions ---------- */
+.st-split { display: grid; grid-template-columns: 360px 1fr; gap: 20px; align-items: start; }
+.st-split .st-card { padding: 24px; }
+.st-panel-title { font-size: 15px; font-weight: 600; margin: 0 0 14px; }
+.st-userlist { display: block; }
+.st-useritem { display: block; border: 1px solid var(--st-line); border-radius: 8px; padding: 10px 14px; margin-bottom: 10px; text-decoration: none; color: var(--st-ink); background: #fff; }
+.st-useritem:hover { border-color: var(--st-field); color: var(--st-ink); }
+.st-useritem.is-selected { border-color: var(--st-primary); background: #eff6ff; }
+.st-useritem__name { display: block; font-size: 14px; font-weight: 600; }
+.st-useritem__role { display: block; font-size: 11px; color: var(--st-muted); margin-top: 2px; }
+.st-perms { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 24px; margin: 14px 0 0; }
+.st-perm { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--st-ink); cursor: default; user-select: none; }
+.st-perm input { width: 16px; height: 16px; accent-color: var(--st-primary); }
+.st-split .st-select-wrap { max-width: 250px; }
+.st-note { font-size: 12px; color: var(--st-muted); margin-top: 16px; }
+
+/* ---------- Small screens ---------- */
+@media (max-width: 860px) {
+  .st-container { padding: 16px; }
+  .st-stats { grid-template-columns: 1fr 1fr; }
+  .st-grid-2, .st-split { grid-template-columns: 1fr; gap: 24px; }
+  .st-links { margin-left: 20px; gap: 18px; }
+  .st-head { flex-direction: column; }
+  .st-toolbar { flex-direction: column; align-items: stretch; }
+  .st-toolbar .st-field { width: 100%; }
+}

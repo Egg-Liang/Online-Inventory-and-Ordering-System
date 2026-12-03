@@ -1,7 +1,26 @@
 {% extends "base.html" %}
+{% block title %}{{ title }} · ShopTrack{% endblock %}
 {% block content %}
-<h2>{{ title }}</h2>
-<form method="post">{% csrf_token %}{{ form.as_p }}
-  <button>Save</button> <a href="{% url 'user_list' %}">Cancel</a>
+<div class="st-head">
+  <div>
+    <h1 class="st-title">{{ title }}</h1>
+    <p class="st-sub">{% if form.instance.pk %}Update the account details{% else %}Fill in the account details{% endif %}</p>
+  </div>
+</div>
+
+<form method="post" class="st-card st-card--pad st-form-card" novalidate>
+  {% csrf_token %}
+  {% include "components/field.html" with field=form.full_name %}
+  {% include "components/field.html" with field=form.email %}
+  {% include "components/field.html" with field=form.phone %}
+  {% include "components/field.html" with field=form.password %}
+  <div class="st-row-2">
+    {% include "components/field.html" with field=form.role %}
+    {% include "components/field.html" with field=form.status %}
+  </div>
+  <div class="st-btn-row">
+    <button type="submit" class="st-btn st-btn--primary st-btn--wide">Save</button>
+    <a class="st-btn st-btn--ghost st-btn--wide" href="{% url 'user_list' %}">Cancel</a>
+  </div>
 </form>
 {% endblock %}
