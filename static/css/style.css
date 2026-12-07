@@ -25,7 +25,8 @@ body {
 /* ---------- Navbar ---------- */
 .st-nav { background: var(--st-nav); height: 56px; }
 .st-nav__inner { max-width: 1200px; height: 100%; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; }
-.st-brand { color: #fff; font-size: 18px; font-weight: 600; text-decoration: none; }
+.st-brand { color: #fff; font-size: 18px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 10px; }
+.st-brand img { display: block; border-radius: 7px; }
 .st-brand:hover { color: #fff; }
 .st-links { display: flex; gap: 28px; margin-left: 48px; overflow-x: auto; }
 .st-links a { color: #9ca3af; font-size: 14px; text-decoration: none; white-space: nowrap; }
@@ -215,3 +216,5 @@ body {
 .st-product__form input { width: 64px; height: 36px; padding: 0 8px; border: 1px solid var(--st-field); border-radius: 6px; font-family: inherit; font-size: 13px; }
 .st-product__form .st-btn { flex: 1; padding: 0 10px; }
 @media (max-width: 800px) { .st-stats[style] { grid-template-columns: 1fr 1fr !important; } }
+
+.st-auth-logo { display: block; width: 48px; height: 48px; margin: 0 0 16px; }

@@ -1,8 +1,10 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Log in · ShopTrack{% endblock %}
 {% block content %}
 <div class="st-auth">
   <div class="st-card st-auth-card">
+    <img class="st-auth-logo" src="{% static 'img/logo.svg' %}" alt="ShopTrack">
     <h1 class="st-auth-title">Welcome back</h1>
     <p class="st-auth-sub">Log in to your ShopTrack account</p>
     <form method="post" novalidate>

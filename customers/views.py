@@ -120,7 +120,14 @@ def invoice_pdf(request, pk):
     invoice = get_object_or_404(Invoice, pk=pk)
     if not _can_view(request.user, invoice):
         return HttpResponseForbidden("This is not your invoice.")
-    html = get_template("customers/invoice_pdf.html").render({"invoice": invoice})
+    logo_data = ""
+    try:
+        import base64
+        from django.conf import settings
+        logo_data = base64.b64encode((settings.BASE_DIR / "static" / "img" / "logo.png").read_bytes()).decode()
+    except OSError:
+        pass  # invoice still works without the logo
+    html = get_template("customers/invoice_pdf.html").render({"invoice": invoice, "logo_data": logo_data})
     response = HttpResponse(content_type="application/pdf")
     response["Content-Disposition"] = f'attachment; filename="{invoice.invoice_no}.pdf"'
     result = pisa.CreatePDF(html, dest=response)

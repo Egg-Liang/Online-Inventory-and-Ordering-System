@@ -1,8 +1,10 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Create an account · ShopTrack{% endblock %}
 {% block content %}
 <div class="st-auth st-auth--tight">
   <div class="st-card st-auth-card st-auth-card--wide">
+    <img class="st-auth-logo" src="{% static 'img/logo.svg' %}" alt="ShopTrack">
     <h1 class="st-auth-title">Create an account</h1>
     <form method="post" novalidate>
       {% csrf_token %}
