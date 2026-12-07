@@ -4,6 +4,7 @@ from django.contrib import messages
 from .models import Order, OrderItem
 from cart.models import Cart, CartItem  # 借用你写的购物车模块
 from django.db.models import Q 
+import re
 
 @login_required
 def checkout(request):
@@ -15,12 +16,26 @@ def checkout(request):
         messages.warning(request, "您的购物车是空的，快去选购吧！")
         return redirect('cart_detail') # 跳回购物车页面
 
-    if request.method == 'POST':
-        # 1. 获取用户填写的收货信息
-        full_name = request.POST.get('full_name')
-        phone = request.POST.get('phone')
-        notes = request.POST.get('notes')
+    errors = {}
+    values = {
+        'full_name': request.user.get_full_name(),
+        'phone': getattr(request.user, 'phone', '') or '',
+        'notes': '',
+    }
 
+    if request.method == 'POST':
+        # 1. Read and validate the contact details
+        full_name = request.POST.get('full_name', '').strip()
+        phone = request.POST.get('phone', '').strip()
+        notes = request.POST.get('notes', '').strip()
+        values = {'full_name': full_name, 'phone': phone, 'notes': notes}
+
+        if not full_name:
+            errors['full_name'] = 'Please enter your full name.'
+        if not re.fullmatch(r'\+?[0-9][0-9 \-]{7,14}[0-9]', phone):
+            errors['phone'] = 'Enter a valid phone number, e.g. 0123456789'
+
+    if request.method == 'POST' and not errors:
         # 2. 创建订单主表记录
         order = Order.objects.create(
             user=request.user,
@@ -47,7 +62,7 @@ def checkout(request):
         return render(request, 'orders/order_success.html', {'order': order})
 
     # 如果是 GET 请求，展示结账页面（填地址）
-    return render(request, 'orders/checkout.html', {'cart': cart})
+    return render(request, 'orders/checkout.html', {'cart': cart, 'errors': errors, 'values': values})
 
 
 @login_required

@@ -4,8 +4,7 @@
 <h2 class="fw-bold mb-1">Checkout</h2>
 <p class="text-muted mb-4">Enter your contact details</p>
 
-<!-- 红色错误提示框 -->
-<div class="alert alert-danger py-2">Please fix the errors below.</div>
+{% if errors %}<div class="alert alert-danger py-2">Please fix the errors below.</div>{% endif %}
 
 <div class="row">
     <div class="col-md-7">
@@ -14,17 +13,17 @@
                 {% csrf_token %}
                 <div class="mb-3">
                     <label class="form-label fw-bold small">Full name</label>
-                    <input type="text" name="full_name" class="form-control" required>
+                    <input type="text" name="full_name" value="{{ values.full_name }}" class="form-control{% if errors.full_name %} is-invalid{% endif %}" required>
+                    {% if errors.full_name %}<div class="invalid-feedback">{{ errors.full_name }}</div>{% endif %}
                 </div>
                 <div class="mb-3">
                     <label class="form-label fw-bold small">Phone</label>
-                    <!-- 故意加个红色边框模仿你的截图 -->
-                    <input type="text" name="phone" class="form-control is-invalid" required>
-                    <div class="invalid-feedback">Enter a valid phone number, e.g. 0123456789</div>
+                    <input type="text" name="phone" value="{{ values.phone }}" class="form-control{% if errors.phone %} is-invalid{% endif %}" required>
+                    {% if errors.phone %}<div class="invalid-feedback">{{ errors.phone }}</div>{% endif %}
                 </div>
                 <div class="mb-4">
                     <label class="form-label fw-bold small">Notes (optional)</label>
-                    <input type="text" name="notes" class="form-control">
+                    <input type="text" name="notes" value="{{ values.notes }}" class="form-control">
                 </div>
                 <button type="submit" class="btn btn-primary px-4 py-2">Place order</button>
                 <a href="{% url 'cart_detail' %}" class="btn btn-outline-secondary px-4 py-2 ms-2">Back to cart</a>

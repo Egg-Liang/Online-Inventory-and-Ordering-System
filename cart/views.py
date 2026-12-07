@@ -58,6 +58,10 @@ def update_cart_item(request, item_id):
         cart_item = get_object_or_404(CartItem, id=item_id, cart__user=request.user)
         new_quantity = int(request.POST.get('quantity'))
         
+        product = Product.objects.filter(name=cart_item.product_name).first()
+        if product and new_quantity > product.stock_quantity:
+            new_quantity = product.stock_quantity
+            messages.warning(request, f"Only {product.stock_quantity} of {product.name} in stock.")
         if new_quantity > 0:
             cart_item.quantity = new_quantity
             cart_item.save()
