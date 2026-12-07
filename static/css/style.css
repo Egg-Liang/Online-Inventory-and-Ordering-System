@@ -24,9 +24,9 @@ body {
 
 /* ---------- Navbar ---------- */
 .st-nav { background: var(--st-nav); height: 56px; }
-.st-nav__inner { max-width: 1200px; height: 100%; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; }
-.st-brand { color: #fff; font-size: 18px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 10px; }
-.st-brand img { display: block; border-radius: 7px; }
+.st-nav__inner { max-width: 1200px; height: 100%; margin: 0 auto; padding: 0 40px; display: flex; align-items: center; }
+.st-brand { color: #fff; font-size: 18px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; line-height: 1; }
+.st-brand img { display: block; flex: none; margin-right: 10px; border-radius: 7px; }
 .st-brand:hover { color: #fff; }
 .st-links { display: flex; gap: 28px; margin-left: 48px; overflow-x: auto; }
 .st-links a { color: #9ca3af; font-size: 14px; text-decoration: none; white-space: nowrap; }
@@ -166,6 +166,7 @@ body {
 /* ---------- Small screens ---------- */
 @media (max-width: 860px) {
   .st-container { padding: 16px; }
+  .st-nav__inner { padding: 0 16px; }
   .st-stats { grid-template-columns: 1fr 1fr; }
   .st-grid-2, .st-split { grid-template-columns: 1fr; gap: 24px; }
   .st-links { margin-left: 20px; gap: 18px; }
