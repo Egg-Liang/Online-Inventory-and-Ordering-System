@@ -16,4 +16,4 @@ class User(AbstractUser):
 
     @property
     def is_staff_member(self):
-        return self.role == ("owner","staff")
+        return self.role in ("owner", "staff") or self.is_staff

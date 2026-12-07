@@ -68,7 +68,7 @@ def checkout(request):
 @login_required
 def order_list(request):
     """查看我的订单列表（支持搜索和筛选）"""
-    if request.user.is_staff:
+    if request.user.is_staff_member:
         orders = Order.objects.all().order_by('-created_at')
     else:
         orders = Order.objects.filter(user=request.user).order_by('-created_at')
@@ -96,7 +96,7 @@ def order_detail(request, order_id):
     order = get_object_or_404(Order, id=order_id)
     
     # 安全防护：普通客户不能看别人的订单
-    if not request.user.is_staff and order.user != request.user:
+    if not request.user.is_staff_member and order.user != request.user:
         messages.error(request, "You are not authorized to view this order.")
         return redirect('order_list')
 
@@ -107,7 +107,7 @@ def order_detail(request, order_id):
 def update_order_status(request, order_id):
     """员工更新订单状态（发货、完成等）"""
     # 只有员工才能改状态
-    if not request.user.is_staff:
+    if not request.user.is_staff_member:
         return redirect('order_list')
 
     order = get_object_or_404(Order, id=order_id)

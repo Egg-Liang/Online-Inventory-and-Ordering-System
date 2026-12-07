@@ -105,7 +105,7 @@
             </div>
 
             <!-- 👇 员工/老板专属的管理框，放在这里刚刚好！ -->
-            {% if request.user.is_staff %}
+            {% if request.user.is_staff_member %}
             <div class="card border-0 shadow-sm p-4 mb-4">
                 <h6 class="fw-bold mb-3">Admin Actions</h6>
                 <form method="POST" action="{% url 'update_order_status' order.id %}">
