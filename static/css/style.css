@@ -1,7 +1,3 @@
-/* ShopTrack design system — taken from the Figma "UI Mockups" file.
-   Bootstrap is still loaded for the cart / orders / products pages written by teammates,
-   so everything new here is prefixed "st-" and does not touch Bootstrap classes. */
-
 :root {
   --st-ink: #1f2937;
   --st-muted: #6b7280;
