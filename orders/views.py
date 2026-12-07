@@ -13,7 +13,7 @@ def checkout(request):
     
     # 如果购物车是空的，不让他结账
     if not cart or not cart.items.exists():
-        messages.warning(request, "您的购物车是空的，快去选购吧！")
+        messages.warning(request, "Your cart is empty, please add some items.")
         return redirect('cart_detail') # 跳回购物车页面
 
     errors = {}
@@ -57,7 +57,7 @@ def checkout(request):
         # 4. 清空购物车（因为已经结账了）
         cart.items.all().delete()
 
-        messages.success(request, f"订单 {order.order_number} 创建成功！")
+        messages.success(request, f"Order {order.order_number} created successfully!")
         # 结账成功后跳转到成功页
         return render(request, 'orders/order_success.html', {'order': order})
 
@@ -97,7 +97,7 @@ def order_detail(request, order_id):
     
     # 安全防护：普通客户不能看别人的订单
     if not request.user.is_staff and order.user != request.user:
-        messages.error(request, "您无权查看此订单。")
+        messages.error(request, "You are not authorized to view this order.")
         return redirect('order_list')
 
     return render(request, 'orders/order_detail.html', {'order': order})
@@ -117,6 +117,6 @@ def update_order_status(request, order_id):
         if new_status in dict(Order.STATUS_CHOICES):
             order.status = new_status
             order.save()
-            messages.success(request, f"订单 {order.order_number} 状态已更新为 {new_status}")
+            messages.success(request, f"Order {order.order_number} status has been updated to {new_status}")
             
     return redirect('order_detail', order_id=order.id)

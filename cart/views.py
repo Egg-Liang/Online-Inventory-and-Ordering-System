@@ -76,5 +76,5 @@ def remove_cart_item(request, item_id):
     """彻底删除购物车里的某个商品"""
     cart_item = get_object_or_404(CartItem, id=item_id, cart__user=request.user)
     cart_item.delete()
-    messages.info(request, "商品已从购物车移除。")
+    messages.info(request, "Item removed from your cart.")
     return redirect('cart_detail')
