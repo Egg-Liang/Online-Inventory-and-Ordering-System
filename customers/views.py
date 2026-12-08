@@ -105,6 +105,9 @@ def invoice_detail(request, pk):
 @role_required(*STAFF)
 def invoice_cancel(request, pk):
     invoice = get_object_or_404(Invoice, pk=pk)
+    if invoice.status == "cancelled":
+        messages.info(request, "This invoice is already cancelled.")
+        return redirect("invoice_detail", pk=pk)
     if request.method == "POST":
         invoice.status = "cancelled"
         invoice.save()

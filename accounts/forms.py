@@ -1,4 +1,6 @@
 from django import forms
+
+from core.validators import validate_phone
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
@@ -35,7 +37,7 @@ class RegistrationForm(forms.ModelForm):
     """Public sign-up. Always creates a Customer. The email is also the username."""
     full_name = forms.CharField(label="Full name", max_length=150)
     email = forms.EmailField(label="Email")
-    phone = forms.CharField(label="Phone", max_length=20, required=False,
+    phone = forms.CharField(label="Phone", max_length=20, required=False, validators=[validate_phone],
                             widget=forms.TextInput(attrs={"placeholder": "0123456789"}))
     password1 = forms.CharField(label="Password", strip=False,
                                 widget=forms.PasswordInput(attrs={"placeholder": "At least 8 characters"}))
@@ -80,7 +82,7 @@ class UserForm(forms.ModelForm):
     """Owner adds / edits a user (Figma: Add / Edit User)."""
     full_name = forms.CharField(label="Full name", max_length=150)
     email = forms.EmailField(label="Email")
-    phone = forms.CharField(label="Phone", max_length=20, required=False)
+    phone = forms.CharField(label="Phone", max_length=20, required=False, validators=[validate_phone])
     password = forms.CharField(
         label="Password", required=False, strip=False, widget=forms.PasswordInput,
         help_text="Required for a new user. Leave blank to keep the current password.")

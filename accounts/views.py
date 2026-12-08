@@ -1,7 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
-from django.db.models import Case, Count, IntegerField, Q, Value, When
+from django.db.models import ProtectedError, Case, Count, IntegerField, Q, Value, When
 from django.shortcuts import render, redirect, get_object_or_404
 
 from inventory.models import Product
@@ -108,7 +108,14 @@ def user_delete(request, pk):
         messages.error(request, "You cannot delete your own account.")
         return redirect("user_list")
     if request.method == "POST":
-        user.delete()
+        if user.orders.exists():
+            messages.error(request, "This user has orders and cannot be deleted. Set the user to Inactive instead.")
+            return redirect("user_list")
+        try:
+            user.delete()
+        except ProtectedError:
+            messages.error(request, "This user is linked to invoices and cannot be deleted. Set the user to Inactive instead.")
+            return redirect("user_list")
         messages.success(request, "User deleted successfully.")
         return redirect("user_list")
     # GET: show the Manage Users list with the "Delete user?" pop-up on top (as in the design)

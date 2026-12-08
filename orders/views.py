@@ -1,10 +1,53 @@
-from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.db import transaction
+from django.db.models import F, Q
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
+
+from cart.models import Cart
+from core.validators import PHONE_ERROR, PHONE_RE
+from inventory.models import Product
+
 from .models import Order, OrderItem
-from cart.models import Cart, CartItem  # 借用你写的购物车模块
-from django.db.models import Q 
-import re
+
+def _place_order(request, cart, full_name, phone, notes):
+    """Turn the cart into an order and take the stock, all or nothing.
+
+    The product rows are locked while we check, so two customers cannot buy the
+    same last items. Returns the Order, or None if something could not be bought
+    (the reason is added to the messages).
+    """
+    cart.refresh_prices()
+    with transaction.atomic():
+        items = list(cart.items.select_related('product'))
+        locked = {p.pk: p for p in Product.objects.select_for_update()
+                  .filter(pk__in=[i.product_id for i in items if i.product_id])}
+        problems = []
+        for item in items:
+            product = locked.get(item.product_id)
+            if product is None:
+                problems.append(f"{item.product_name} is no longer available.")
+            elif product.stock_quantity < item.quantity:
+                problems.append(f"Only {product.stock_quantity} of {product.name} left in stock "
+                                f"(you have {item.quantity} in your cart).")
+        if problems:
+            for text in problems:
+                messages.error(request, text)
+            return None
+
+        order = Order.objects.create(
+            user=request.user, full_name=full_name, phone=phone, notes=notes,
+            total_amount=sum(locked[i.product_id].price * i.quantity for i in items),
+        )
+        for item in items:
+            product = locked[item.product_id]
+            OrderItem.objects.create(order=order, product=product, product_name=product.name,
+                                     quantity=item.quantity, price=product.price)
+            Product.objects.filter(pk=product.pk).update(stock_quantity=F('stock_quantity') - item.quantity)
+        cart.items.all().delete()
+    return order
+
 
 @login_required
 def checkout(request):
@@ -13,7 +56,7 @@ def checkout(request):
     
     # 如果购物车是空的，不让他结账
     if not cart or not cart.items.exists():
-        messages.warning(request, "Your cart is empty, please add some items.")
+        messages.warning(request, "您的购物车是空的，快去选购吧！")
         return redirect('cart_detail') # 跳回购物车页面
 
     errors = {}
@@ -32,34 +75,15 @@ def checkout(request):
 
         if not full_name:
             errors['full_name'] = 'Please enter your full name.'
-        if not re.fullmatch(r'\+?[0-9][0-9 \-]{7,14}[0-9]', phone):
-            errors['phone'] = 'Enter a valid phone number, e.g. 0123456789'
+        if not PHONE_RE.fullmatch(phone):
+            errors['phone'] = PHONE_ERROR
 
     if request.method == 'POST' and not errors:
-        # 2. 创建订单主表记录
-        order = Order.objects.create(
-            user=request.user,
-            full_name=full_name,
-            phone=phone,
-            notes=notes,
-            total_amount=cart.get_total_price # 借用购物车算好的总价
-        )
-
-        # 3. 把购物车里的东西，复制到订单明细里
-        for item in cart.items.all():
-            OrderItem.objects.create(
-                order=order,
-                product_name=item.product_name,
-                quantity=item.quantity,
-                price=item.unit_price
-            )
-
-        # 4. 清空购物车（因为已经结账了）
-        cart.items.all().delete()
-
-        messages.success(request, f"Order {order.order_number} created successfully!")
-        # 结账成功后跳转到成功页
-        return render(request, 'orders/order_success.html', {'order': order})
+        order = _place_order(request, cart, full_name, phone, notes)
+        if order:
+            messages.success(request, f"Order {order.order_number} created successfully!")
+            return render(request, 'orders/order_success.html', {'order': order})
+        return redirect('cart_detail')
 
     # 如果是 GET 请求，展示结账页面（填地址）
     return render(request, 'orders/checkout.html', {'cart': cart, 'errors': errors, 'values': values})
@@ -97,26 +121,49 @@ def order_detail(request, order_id):
     
     # 安全防护：普通客户不能看别人的订单
     if not request.user.is_staff_member and order.user != request.user:
-        messages.error(request, "You are not authorized to view this order.")
+        messages.error(request, "您无权查看此订单。")
         return redirect('order_list')
 
     return render(request, 'orders/order_detail.html', {'order': order})
 
 
+@require_POST
 @login_required
 def update_order_status(request, order_id):
-    """员工更新订单状态（发货、完成等）"""
-    # 只有员工才能改状态
+    """Staff moves an order along (Pending -> Processing -> Ready -> Completed)."""
     if not request.user.is_staff_member:
         return redirect('order_list')
 
     order = get_object_or_404(Order, id=order_id)
-    
-    if request.method == 'POST':
-        new_status = request.POST.get('status')
-        if new_status in dict(Order.STATUS_CHOICES):
-            order.status = new_status
-            order.save()
-            messages.success(request, f"Order {order.order_number} status has been updated to {new_status}")
-            
+    new_status = request.POST.get('status')
+
+    if order.is_final:
+        messages.error(request, f"Order {order.order_number} is {order.status} and can no longer be changed.")
+    elif new_status == 'Cancelled':
+        order.cancel()
+        messages.success(request, f"Order {order.order_number} was cancelled and its stock was put back.")
+    elif new_status in dict(Order.STATUS_CHOICES):
+        order.status = new_status
+        order.save()
+        messages.success(request, f"Order {order.order_number} status has been updated to {new_status}")
+    return redirect('order_detail', order_id=order.id)
+
+
+@require_POST
+@login_required
+def cancel_order(request, order_id):
+    """Cancel an order and put its stock back.
+
+    Staff can cancel any open order. A customer can cancel their own order
+    only while it is still Pending (staff have not started on it).
+    """
+    order = get_object_or_404(Order, id=order_id)
+    own_pending = order.user_id == request.user.id and order.status == 'Pending'
+    if not (request.user.is_staff_member or own_pending):
+        messages.error(request, "You cannot cancel this order.")
+        return redirect('order_list')
+    if order.cancel():
+        messages.success(request, f"Order {order.order_number} was cancelled.")
+    else:
+        messages.error(request, f"Order {order.order_number} is {order.status} and cannot be cancelled.")
     return redirect('order_detail', order_id=order.id)

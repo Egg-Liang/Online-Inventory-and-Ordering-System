@@ -95,7 +95,7 @@
                 </div>
                 <div class="d-flex justify-content-between mb-2">
                     <span class="text-muted">Status</span>
-                    <span class="badge bg-primary">{{ order.status }}</span>
+                    <span class="badge {% if order.status == 'Cancelled' %}bg-danger{% else %}bg-primary{% endif %}">{{ order.status }}</span>
                 </div>
                 <hr>
                 <h6 class="fw-bold mt-3">Pickup Info</h6>
@@ -117,10 +117,21 @@
                         <option value="Ready" {% if order.status == 'Ready' %}selected{% endif %}>Ready for Pickup</option>
                         <option value="Completed" {% if order.status == 'Completed' %}selected{% endif %}>Completed</option>
                     </select>
-                    <button type="submit" class="btn btn-primary w-100 mb-2">Update status</button>
-                    <button type="button" class="btn btn-danger w-100">Cancel order</button>
+                    <button type="submit" class="btn btn-primary w-100 mb-2"{% if order.is_final %} disabled{% endif %}>Update status</button>
                 </form>
+                {% if not order.is_final %}
+                <form method="POST" action="{% url 'cancel_order' order.id %}" onsubmit="return confirm('Cancel this order? Its stock will be put back.');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger w-100">Cancel order</button>
+                </form>
+                {% endif %}
             </div>
+            {% endif %}
+            {% if not request.user.is_staff_member and order.status == 'Pending' %}
+            <form method="POST" action="{% url 'cancel_order' order.id %}" onsubmit="return confirm('Cancel this order?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger w-100">Cancel my order</button>
+            </form>
             {% endif %}
             <!-- 👆 管理框结束 -->
 

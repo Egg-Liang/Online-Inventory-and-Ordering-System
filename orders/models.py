@@ -1,8 +1,11 @@
-from django.db import models
+from django.db import models, transaction
+from django.db.models import F
 from django.conf import settings
 import random
 import string
 from datetime import datetime
+
+from inventory.models import Product
 
 class Order(models.Model):
     """订单主表"""
@@ -38,12 +41,35 @@ class Order(models.Model):
     def __str__(self):
         return f"{self.order_number} - {self.user.username}"
 
+    # A finished or cancelled order can no longer change status.
+    FINAL_STATUSES = ("Completed", "Cancelled")
+
+    @property
+    def is_final(self):
+        return self.status in self.FINAL_STATUSES
+
+    def cancel(self):
+        """Cancel the order and put its stock back. Returns False if it was already final."""
+        with transaction.atomic():
+            order = Order.objects.select_for_update().get(pk=self.pk)
+            if order.is_final:
+                self.status = order.status
+                return False
+            for item in order.items.all():
+                if item.product_id:
+                    Product.objects.filter(pk=item.product_id).update(
+                        stock_quantity=F("stock_quantity") + item.quantity)
+            order.status = "Cancelled"
+            order.save(update_fields=["status", "updated_at"])
+            self.status = "Cancelled"
+        return True
+
 
 class OrderItem(models.Model):
     """订单里的商品明细（快照）"""
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='items')
     
-    # ⚠️ 等队友写好商品表后换成：product = models.ForeignKey(Product, on_delete=models.CASCADE)
+    product = models.ForeignKey(Product, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     product_name = models.CharField(max_length=100)
     quantity = models.PositiveIntegerField(default=1)
     price = models.DecimalField(max_digits=10, decimal_places=2) # 购买时的价格

@@ -1,4 +1,8 @@
 from django import forms
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
+
+from core.validators import validate_phone
 from accounts.models import User
 from orders.models import Order
 from .models import Customer, Invoice
@@ -9,7 +13,7 @@ class CustomerForm(forms.ModelForm):
     first_name = forms.CharField(required=False)
     last_name = forms.CharField(required=False)
     email = forms.EmailField(required=False)
-    phone = forms.CharField(required=False)
+    phone = forms.CharField(required=False, max_length=20, validators=[validate_phone])
     password = forms.CharField(widget=forms.PasswordInput, required=False,
                                help_text="Required for a new customer. Leave blank to keep the old one.")
 
@@ -25,13 +29,31 @@ class CustomerForm(forms.ModelForm):
                 self.fields[f].initial = getattr(u, f)
             self.fields["username"].disabled = True
 
+    def clean_email(self):
+        email = self.cleaned_data.get("email", "").strip().lower()
+        if email:
+            others = User.objects.filter(email__iexact=email)
+            if self.instance.pk:
+                others = others.exclude(pk=self.instance.user_id)
+            if others.exists():
+                raise ValidationError("Email already registered")
+        return email
+
     def clean(self):
         data = super().clean()
         if not self.instance.pk:
             if not data.get("password"):
                 self.add_error("password", "Password is required for a new customer.")
-            if User.objects.filter(username=data.get("username")).exists():
+            if User.objects.filter(username__iexact=data.get("username", "")).exists():
                 self.add_error("username", "This username is already taken.")
+        password = data.get("password")
+        if password:
+            candidate = self.instance.user if self.instance.pk else User(
+                username=data.get("username", ""), email=data.get("email", ""))
+            try:
+                validate_password(password, candidate)
+            except ValidationError as e:
+                self.add_error("password", e)
         return data
 
     def save(self, commit=True):
@@ -56,7 +78,15 @@ class InvoiceForm(forms.ModelForm):
         model = Invoice
         fields = ["order", "notes"]
 
+    def clean_order(self):
+        order = self.cleaned_data["order"]
+        if order.status in ("Pending", "Cancelled"):
+            raise ValidationError(f"An invoice cannot be created for a {order.status} order.")
+        return order
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         # only orders that do not have an invoice yet
-        self.fields["order"].queryset = Order.objects.filter(invoice__isnull=True)
+        # and that are not Pending (nothing prepared yet) or Cancelled
+        self.fields["order"].queryset = Order.objects.filter(invoice__isnull=True).exclude(
+            status__in=("Pending", "Cancelled"))
