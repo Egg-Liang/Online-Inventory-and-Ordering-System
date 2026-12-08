@@ -6,7 +6,7 @@
 
     {% if user.is_authenticated %}
     <nav class="st-links" aria-label="Main">
-      <a href="{% url 'dashboard' %}" class="{% if n == 'dashboard' or n == 'home' %}is-active{% endif %}">{% if user.role == "customer" %}Home{% else %}Dashboard{% endif %}</a>
+      {% if user.role == "owner" or user.role == "staff" %}<a href="{% url 'dashboard' %}" class="{% if n == 'dashboard' or n == 'home' %}is-active{% endif %}">Dashboard</a>{% endif %}
 
       {% if user.role == "owner" or user.role == "staff" %}
         {% with perms_set=user.permission_keys %}

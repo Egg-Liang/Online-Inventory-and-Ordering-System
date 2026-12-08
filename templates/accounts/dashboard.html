@@ -54,7 +54,7 @@
     </section>
   </div>
 
-{% elif user.role == "owner" or user.role == "staff" %}
+{% else %}
   <div class="st-head">
     <div>
       <h1 class="st-title">Welcome, {{ user.first_name|default:user.username }}</h1>
@@ -62,19 +62,5 @@
     </div>
   </div>
   {% include "components/messages.html" %}
-{% else %}
-  <div class="st-head">
-    <div>
-      <h1 class="st-title">Welcome, {{ user.get_full_name|default:user.username }}</h1>
-      <p class="st-sub">Browse products, place orders and download your invoices.</p>
-    </div>
-  </div>
-  {% include "components/messages.html" %}
-  <div class="st-stats" style="grid-template-columns: repeat(4, 1fr);">
-    <a class="st-card st-stat" href="{% url 'shop' %}" style="text-decoration:none;color:inherit"><div class="st-stat__label">Products</div><div class="st-stat__value" style="font-size:20px">Shop now</div></a>
-    <a class="st-card st-stat" href="{% url 'cart_detail' %}" style="text-decoration:none;color:inherit"><div class="st-stat__label">Shopping</div><div class="st-stat__value" style="font-size:20px">My cart</div></a>
-    <a class="st-card st-stat" href="{% url 'order_list' %}" style="text-decoration:none;color:inherit"><div class="st-stat__label">Orders</div><div class="st-stat__value" style="font-size:20px">My orders</div></a>
-    <a class="st-card st-stat" href="{% url 'my_invoices' %}" style="text-decoration:none;color:inherit"><div class="st-stat__label">Invoices</div><div class="st-stat__value" style="font-size:20px">My invoices</div></a>
-  </div>
 {% endif %}
 {% endblock %}

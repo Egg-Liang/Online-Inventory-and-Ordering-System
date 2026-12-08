@@ -32,6 +32,8 @@ def register(request):
 
 @login_required
 def dashboard(request):
+    if request.user.role not in ("owner", "staff") and not request.user.is_staff:
+        return redirect("shop")      # customers have no dashboard: the Shop is their home page
     ctx = {"show_stats": False}
     if request.user.role in ("owner", "staff") and request.user.has_permission("dashboard"):
         ctx["show_stats"] = True

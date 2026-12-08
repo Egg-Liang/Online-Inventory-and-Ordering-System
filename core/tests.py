@@ -239,7 +239,8 @@ class PagesRender(Base):
         for u in (self.cust, self.staff, self.owner):
             self.client.force_login(u)
             for name, args in [("order_list", []), ("order_detail", [o.id]), ("cart_detail", []), ("shop", []), ("dashboard", [])]:
-                self.assertEqual(self.client.get(reverse(name, args=args)).status_code, 200, (u.role, name))
+                want = 302 if (name == "dashboard" and u.role == "customer") else 200
+                self.assertEqual(self.client.get(reverse(name, args=args)).status_code, want, (u.role, name))
         self.client.force_login(self.staff)
         r = self.client.get(reverse("order_detail", args=[o.id])); self.assertContains(r, "Cancel order")
         self.client.post(reverse("cancel_order", args=[o.id]))
@@ -399,3 +400,27 @@ class PermissionTests(Base):
         for n in ("dashboard", "order_list", "customer_list", "invoice_list", "inventory:product_list",
                   "suppliers:supplier_list", "suppliers:po_list", "shop"):
             self.assertEqual(self.client.get(reverse(n)).status_code, 200, n)
+
+
+class CustomerHomeTests(Base):
+    def test_customer_home_is_shop(self):
+        self.client.force_login(self.cust)
+        r = self.client.get(reverse("dashboard")); self.assertRedirects(r, reverse("shop"))
+        html = self.client.get(reverse("shop")).content.decode()
+        self.assertNotIn(">Home</a>", html); self.assertNotIn("Dashboard</a>", html)
+        for w in ("Shop</a>", "Cart</a>", "My Orders</a>", "My Invoices</a>"):
+            self.assertIn(w, html)
+        self.assertLess(html.index("Shop</a>"), html.index("Cart</a>"))
+
+    def test_login_and_register_land_on_shop(self):
+        r = self.client.post(reverse("login"), {"username": "c@x.com", "password": "Str0ng!pass9"}, follow=True)
+        self.assertEqual(r.redirect_chain[-1][0], reverse("shop")); self.assertContains(r, "Add to cart")
+        self.client.logout()
+        d = {"full_name": "N N", "email": "n@x.com", "phone": "", "password1": "Str0ng!pass9", "password2": "Str0ng!pass9"}
+        r = self.client.post(reverse("register"), d, follow=True)
+        self.assertEqual(r.redirect_chain[-1][0], reverse("shop"))
+
+    def test_staff_and_owner_still_get_dashboard(self):
+        for u in (self.staff, self.owner):
+            self.client.force_login(u); self.assertEqual(self.client.get(reverse("dashboard")).status_code, 200)
+            self.assertIn("Dashboard</a>", self.client.get(reverse("dashboard")).content.decode())
