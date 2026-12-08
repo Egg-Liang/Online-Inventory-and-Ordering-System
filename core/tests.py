@@ -247,3 +247,155 @@ class PagesRender(Base):
         self.client.force_login(self.cust)
         self.add(self.cust, self.milk, 1); self.checkout(self.cust); o2 = Order.objects.latest("id")
         self.assertContains(self.client.get(reverse("order_detail", args=[o2.id])), "Cancel my order")
+
+
+# ===================== password change removed + working permissions =====================
+class PasswordEditTests(Base):
+    def test_edit_user_has_no_password_field_and_ignores_it(self):
+        self.client.force_login(self.owner)
+        r = self.client.get(reverse("user_update", args=[self.cust.pk]))
+        self.assertEqual(r.status_code, 200); self.assertNotContains(r, 'name="password"')
+        old = User.objects.get(pk=self.cust.pk).password
+        d = {"full_name": "New Name", "email": "c@x.com", "phone": "", "role": "customer", "status": "active",
+             "password": "Hack3d!pass99"}
+        self.assertEqual(self.client.post(reverse("user_update", args=[self.cust.pk]), d).status_code, 302)
+        u = User.objects.get(pk=self.cust.pk); self.assertEqual(u.password, old); self.assertEqual(u.first_name, "New")
+        self.assertTrue(u.check_password("Str0ng!pass9"))
+
+    def test_create_user_still_needs_password(self):
+        self.client.force_login(self.owner)
+        r = self.client.get(reverse("user_create")); self.assertContains(r, 'name="password"')
+        d = {"full_name": "A B", "email": "n@x.com", "phone": "", "role": "staff", "status": "active"}
+        self.assertEqual(self.client.post(reverse("user_create"), d).status_code, 200)
+        self.assertEqual(self.client.post(reverse("user_create"), {**d, "password": "Str0ng!pass9"}).status_code, 302)
+
+    def test_edit_customer_has_no_password_field_and_ignores_it(self):
+        self.client.force_login(self.owner)
+        self.client.post(reverse("customer_create"), {"username": "newc", "email": "new@x.com", "phone": "0123456789",
+                                                      "password": "Str0ng!pass9", "address": "KL"})
+        c = Customer.objects.get(user__username="newc")
+        r = self.client.get(reverse("customer_update", args=[c.pk])); self.assertNotContains(r, 'name="password"')
+        for who in (self.staff, self.owner):
+            self.client.force_login(who)
+            self.client.post(reverse("customer_update", args=[c.pk]), {"username": "newc", "email": "new@x.com",
+                             "phone": "0123456789", "password": "Hack3d!pass99", "address": "Penang"})
+            c.refresh_from_db(); self.assertEqual(c.address, "Penang")
+            self.assertTrue(c.user.check_password("Str0ng!pass9"))
+
+
+class PermissionTests(Base):
+    def assign(self, user, role, perms=None):
+        self.client.force_login(self.owner)
+        data = {"user": user.pk, "role": role}
+        if perms is not None:
+            data["perms"] = perms
+        r = self.client.post(reverse("role_assign"), data); self.assertEqual(r.status_code, 302)
+        user.refresh_from_db()
+
+    def codes(self, user):
+        self.client.force_login(user)
+        urls = {"products": reverse("inventory:product_list"), "suppliers": reverse("suppliers:supplier_list"),
+                "customers": reverse("customer_list"), "invoices": reverse("invoice_create")}
+        out = {k: self.client.get(u).status_code for k, u in urls.items()}
+        out["orders"] = self.client.get(reverse("order_list")).context["orders"].count()
+        return out
+
+    def test_default_staff_has_everything_but_users_and_roles(self):
+        c = self.codes(self.staff)
+        self.assertTrue(all(c[k] == 200 for k in ("products", "suppliers", "customers", "invoices")))
+        self.assertEqual(self.client.get(reverse("user_list")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("role_assign")).status_code, 403)
+
+    def test_ticked_permissions_are_saved_and_enforced(self):
+        self.assign(self.staff, "staff", ["products", "orders"])
+        self.assertEqual(self.staff.custom_permissions, ["products", "orders"])
+        c = self.codes(self.staff)
+        self.assertEqual(c["products"], 200)
+        self.assertEqual((c["suppliers"], c["customers"], c["invoices"]), (403, 403, 403))
+        # the assign page shows the saved ticks
+        self.client.force_login(self.owner)
+        html = self.client.get(reverse("role_assign") + f"?user={self.staff.pk}").content.decode()
+        self.assertRegex(html, r'value="products"[^>]*checked'); self.assertNotRegex(html, r'value="suppliers"[^>]*checked')
+        self.assertRegex(html, r'value="users"[^>]*disabled')
+
+    def test_navbar_shows_only_allowed_links(self):
+        self.assign(self.staff, "staff", ["products"])
+        self.client.force_login(self.staff)
+        html = self.client.get(reverse("dashboard")).content.decode()
+        self.assertIn("Products</a>", html)
+        for word in ("Suppliers</a>", "Orders</a>", "Customers</a>", "Invoices</a>", "Users</a>"):
+            self.assertNotIn(word, html)
+
+    def test_orders_permission(self):
+        self.add(self.cust, self.milk, 1); self.checkout(self.cust); o = Order.objects.get()
+        self.assign(self.staff, "staff", ["products"])
+        self.client.force_login(self.staff)
+        self.assertEqual(self.client.get(reverse("order_detail", args=[o.id])).status_code, 302)
+        self.client.post(reverse("update_order_status", args=[o.id]), {"status": "Completed"})
+        self.assertEqual(Order.objects.get().status, "Pending")
+        self.assign(self.staff, "staff", ["orders"])
+        self.client.force_login(self.staff)
+        self.assertEqual(self.client.get(reverse("order_detail", args=[o.id])).status_code, 200)
+        self.client.post(reverse("update_order_status", args=[o.id]), {"status": "Processing"})
+        self.assertEqual(Order.objects.get().status, "Processing")
+
+    def test_invoices_permission(self):
+        self.add(self.cust, self.milk, 1); self.checkout(self.cust)
+        o = Order.objects.get(); o.status = "Ready"; o.save(); inv = Invoice.objects.create(order=o)
+        self.assign(self.staff, "staff", ["products"])
+        self.client.force_login(self.staff)
+        self.assertEqual(self.client.get(reverse("invoice_detail", args=[inv.pk])).status_code, 403)
+        self.assertEqual(self.client.get(reverse("invoice_pdf", args=[inv.pk])).status_code, 403)
+        self.assertEqual(self.client.get(reverse("invoice_list")).context["invoices"].count(), 0)
+        self.assign(self.staff, "staff", ["invoices"])
+        self.client.force_login(self.staff)
+        self.assertEqual(self.client.get(reverse("invoice_detail", args=[inv.pk])).status_code, 200)
+        self.assertEqual(self.client.get(reverse("invoice_list")).context["invoices"].count(), 1)
+
+    def test_dashboard_permission(self):
+        self.assign(self.staff, "staff", ["products"])
+        self.client.force_login(self.staff)
+        r = self.client.get(reverse("dashboard")); self.assertContains(r, "Welcome"); self.assertNotContains(r, "Low stock")
+        self.assign(self.staff, "staff", ["dashboard"])
+        self.client.force_login(self.staff)
+        self.assertContains(self.client.get(reverse("dashboard")), "Overview of your shop")
+
+    def test_owner_only_keys_cannot_be_given(self):
+        self.assign(self.staff, "staff", ["users", "roles", "products"])
+        self.assertEqual(self.staff.custom_permissions, ["products"])
+        self.assertFalse(self.staff.has_permission("users"))
+        self.client.force_login(self.staff)
+        self.assertEqual(self.client.get(reverse("user_list")).status_code, 403)
+
+    def test_only_owner_can_assign(self):
+        self.client.force_login(self.staff)
+        r = self.client.post(reverse("role_assign"), {"user": self.staff.pk, "role": "owner"})
+        self.assertEqual(r.status_code, 403); self.staff.refresh_from_db(); self.assertEqual(self.staff.role, "staff")
+
+    def test_role_change_resets_custom_permissions(self):
+        self.assign(self.staff, "staff", ["products"])
+        self.assign(self.staff, "customer")
+        self.assertIsNone(self.staff.custom_permissions)
+        self.assertEqual(self.staff.permission_keys, {"dashboard"})
+        self.assign(self.staff, "staff", None)      # back to staff with nothing ticked
+        self.assertEqual(self.staff.custom_permissions, [])
+        self.assertEqual(self.staff.permission_keys, set())
+
+    def test_owner_always_has_everything_and_customer_nothing_extra(self):
+        self.assertEqual(len(self.owner.permission_keys), 8)
+        self.assign(self.cust, "customer", ["products", "orders"])
+        self.assertEqual(self.cust.permission_keys, {"dashboard"})
+        self.client.force_login(self.cust)
+        self.assertEqual(self.client.get(reverse("inventory:product_list")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("customer_list")).status_code, 403)
+
+    def test_assign_page_renders_for_each_role(self):
+        self.client.force_login(self.owner)
+        for u in (self.owner, self.staff, self.cust):
+            self.assertEqual(self.client.get(reverse("role_assign") + f"?user={u.pk}").status_code, 200)
+
+    def test_all_pages_still_load_for_default_staff(self):
+        self.client.force_login(self.staff)
+        for n in ("dashboard", "order_list", "customer_list", "invoice_list", "inventory:product_list",
+                  "suppliers:supplier_list", "suppliers:po_list", "shop"):
+            self.assertEqual(self.client.get(reverse(n)).status_code, 200, n)

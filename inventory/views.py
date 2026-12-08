@@ -3,14 +3,14 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
-from core.mixins import staff_required
+from core.mixins import permission_required
 
 from .forms import ProductForm
 from .models import Category, Product
 from .services import product_blockers
 
 
-@staff_required
+@permission_required("products")
 def product_list(request):
     """View Products and Low Stock Alert (flowchart 2.2.2.1.4)."""
     products = Product.objects.select_related("category")
@@ -58,18 +58,18 @@ def _save_product(request, product, title, subtitle, verb):
     })
 
 
-@staff_required
+@permission_required("products")
 def product_add(request):
     return _save_product(request, None, "Add Product", "Enter the product details", "added")
 
 
-@staff_required
+@permission_required("products")
 def product_edit(request, pk):
     product = get_object_or_404(Product, pk=pk)
     return _save_product(request, product, "Update Product", "Change the product details", "updated")
 
 
-@staff_required
+@permission_required("products")
 def product_delete(request, pk):
     """Delete Product: refuse if still in use, otherwise confirm, then delete."""
     product = get_object_or_404(Product, pk=pk)

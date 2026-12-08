@@ -103,6 +103,9 @@ class UserForm(forms.ModelForm):
                                 status="active" if u.is_active else "inactive")
         else:
             self.initial.update(role="customer", status="active")
+        if u.pk:
+            # Nobody (not even the Owner) can change another person's password here.
+            del self.fields["password"]
 
     def clean_email(self):
         email = self.cleaned_data["email"].strip().lower()
@@ -135,6 +138,8 @@ class UserForm(forms.ModelForm):
         user.phone = d.get("phone", "")
         user.role = d["role"]
         user.is_active = d["status"] == "active"
+        if user.role != "staff":
+            user.custom_permissions = None      # custom permissions only apply to Staff
         user.first_name, user.last_name = _split_name(d["full_name"])
         if not user.pk:
             user.username = d["email"]

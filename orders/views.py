@@ -92,7 +92,7 @@ def checkout(request):
 @login_required
 def order_list(request):
     """查看我的订单列表（支持搜索和筛选）"""
-    if request.user.is_staff_member:
+    if request.user.can_manage_orders:
         orders = Order.objects.all().order_by('-created_at')
     else:
         orders = Order.objects.filter(user=request.user).order_by('-created_at')
@@ -120,7 +120,7 @@ def order_detail(request, order_id):
     order = get_object_or_404(Order, id=order_id)
     
     # 安全防护：普通客户不能看别人的订单
-    if not request.user.is_staff_member and order.user != request.user:
+    if not request.user.can_manage_orders and order.user != request.user:
         messages.error(request, "您无权查看此订单。")
         return redirect('order_list')
 
@@ -131,7 +131,7 @@ def order_detail(request, order_id):
 @login_required
 def update_order_status(request, order_id):
     """Staff moves an order along (Pending -> Processing -> Ready -> Completed)."""
-    if not request.user.is_staff_member:
+    if not request.user.can_manage_orders:
         return redirect('order_list')
 
     order = get_object_or_404(Order, id=order_id)
@@ -159,7 +159,7 @@ def cancel_order(request, order_id):
     """
     order = get_object_or_404(Order, id=order_id)
     own_pending = order.user_id == request.user.id and order.status == 'Pending'
-    if not (request.user.is_staff_member or own_pending):
+    if not (request.user.can_manage_orders or own_pending):
         messages.error(request, "You cannot cancel this order.")
         return redirect('order_list')
     if order.cancel():

@@ -13,7 +13,7 @@
   {% include "components/field.html" with field=form.full_name %}
   {% include "components/field.html" with field=form.email %}
   {% include "components/field.html" with field=form.phone %}
-  {% include "components/field.html" with field=form.password %}
+  {% if form.password %}{% include "components/field.html" with field=form.password %}{% endif %}
   <div class="st-row-2">
     {% include "components/field.html" with field=form.role %}
     {% include "components/field.html" with field=form.status %}

@@ -28,6 +28,8 @@ class CustomerForm(forms.ModelForm):
             for f in ("username", "first_name", "last_name", "email", "phone"):
                 self.fields[f].initial = getattr(u, f)
             self.fields["username"].disabled = True
+            # Nobody can change a customer's password here.
+            del self.fields["password"]
 
     def clean_email(self):
         email = self.cleaned_data.get("email", "").strip().lower()
@@ -64,7 +66,7 @@ class CustomerForm(forms.ModelForm):
             user = User(username=d["username"], role="customer")
         for f in ("first_name", "last_name", "email", "phone"):
             setattr(user, f, d[f])
-        if d["password"]:
+        if d.get("password"):
             user.set_password(d["password"])
         user.save()                                           # signal creates the Customer
         customer, _ = Customer.objects.get_or_create(user=user)

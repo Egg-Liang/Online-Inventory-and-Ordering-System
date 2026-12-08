@@ -2,7 +2,7 @@
 {% block title %}Dashboard · ShopTrack{% endblock %}
 {% block messages %}{% endblock %}
 {% block content %}
-{% if user.role == "owner" or user.role == "staff" %}
+{% if show_stats %}
   <div class="st-head">
     <div>
       <h1 class="st-title">Dashboard</h1>
@@ -54,6 +54,14 @@
     </section>
   </div>
 
+{% elif user.role == "owner" or user.role == "staff" %}
+  <div class="st-head">
+    <div>
+      <h1 class="st-title">Welcome, {{ user.first_name|default:user.username }}</h1>
+      <p class="st-sub">Use the menu above to open the pages you have access to.</p>
+    </div>
+  </div>
+  {% include "components/messages.html" %}
 {% else %}
   <div class="st-head">
     <div>

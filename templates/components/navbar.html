@@ -9,11 +9,13 @@
       <a href="{% url 'dashboard' %}" class="{% if n == 'dashboard' or n == 'home' %}is-active{% endif %}">{% if user.role == "customer" %}Home{% else %}Dashboard{% endif %}</a>
 
       {% if user.role == "owner" or user.role == "staff" %}
-        <a href="{% url 'inventory:product_list' %}" class="{% if request.resolver_match.app_name == 'inventory' %}is-active{% endif %}">Products</a>
-        <a href="{% url 'suppliers:supplier_list' %}" class="{% if request.resolver_match.app_name == 'suppliers' %}is-active{% endif %}">Suppliers</a>
-        <a href="{% url 'order_list' %}" class="{% if n|slice:':6' == 'order_' %}is-active{% endif %}">Orders</a>
-        <a href="{% url 'customer_list' %}" class="{% if n|slice:':9' == 'customer_' %}is-active{% endif %}">Customers</a>
-        <a href="{% url 'invoice_list' %}" class="{% if n|slice:':8' == 'invoice_' %}is-active{% endif %}">Invoices</a>
+        {% with perms_set=user.permission_keys %}
+        {% if "products" in perms_set %}<a href="{% url 'inventory:product_list' %}" class="{% if request.resolver_match.app_name == 'inventory' %}is-active{% endif %}">Products</a>{% endif %}
+        {% if "suppliers" in perms_set %}<a href="{% url 'suppliers:supplier_list' %}" class="{% if request.resolver_match.app_name == 'suppliers' %}is-active{% endif %}">Suppliers</a>{% endif %}
+        {% if "orders" in perms_set %}<a href="{% url 'order_list' %}" class="{% if n|slice:':6' == 'order_' %}is-active{% endif %}">Orders</a>{% endif %}
+        {% if "customers" in perms_set %}<a href="{% url 'customer_list' %}" class="{% if n|slice:':9' == 'customer_' %}is-active{% endif %}">Customers</a>{% endif %}
+        {% if "invoices" in perms_set %}<a href="{% url 'invoice_list' %}" class="{% if n|slice:':8' == 'invoice_' %}is-active{% endif %}">Invoices</a>{% endif %}
+        {% endwith %}
         {% if user.role == "owner" %}
           <a href="{% url 'user_list' %}" class="{% if n|slice:':5' == 'user_' or n|slice:':5' == 'role_' %}is-active{% endif %}">Users</a>
         {% endif %}

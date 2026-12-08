@@ -8,6 +8,7 @@ from inventory.models import Product
 from orders.models import Order
 from .decorators import role_required
 from .forms import RegistrationForm, UserForm
+from .permissions import PERMISSIONS, ROLE_PERMISSIONS, STAFF_ASSIGNABLE, OWNER_ONLY
 from .models import User
 
 # What each built-in role is for (shown on Manage Roles)
@@ -17,18 +18,6 @@ ROLE_INFO = [
     ("customer", "Customer", "Browses products and places orders"),
 ]
 
-# Permission checkboxes on the Assign Roles page. They follow the role (they are not stored per user).
-PERMISSIONS = [
-    ("products", "Manage products"), ("suppliers", "Manage suppliers"),
-    ("orders", "Manage orders"), ("customers", "Manage customers"),
-    ("invoices", "Manage invoices"), ("users", "Manage users"),
-    ("roles", "Manage roles"), ("dashboard", "View dashboard"),
-]
-ROLE_PERMISSIONS = {
-    "owner": [k for k, _ in PERMISSIONS],
-    "staff": ["products", "suppliers", "orders", "customers", "invoices", "dashboard"],
-    "customer": ["dashboard"],
-}
 
 
 def register(request):
@@ -43,8 +32,9 @@ def register(request):
 
 @login_required
 def dashboard(request):
-    ctx = {}
-    if request.user.role in ("owner", "staff"):
+    ctx = {"show_stats": False}
+    if request.user.role in ("owner", "staff") and request.user.has_permission("dashboard"):
+        ctx["show_stats"] = True
         ctx.update(
             customers_count=User.objects.filter(role="customer").count(),
             pending_orders=Order.objects.filter(status="Pending").count(),
@@ -149,12 +139,19 @@ def role_assign(request):
             messages.error(request, "You cannot remove your own Owner access.")
         else:
             selected.role = role
-            selected.save(update_fields=["role"])
+            if role == "staff":
+                # the ticked boxes (only the ones a Staff member may be given)
+                selected.custom_permissions = [k for k in request.POST.getlist("perms") if k in STAFF_ASSIGNABLE]
+            else:
+                selected.custom_permissions = None
+            selected.save(update_fields=["role", "custom_permissions"])
             messages.success(request, f"Role updated for {selected.get_full_name() or selected.username}.")
         return redirect(f"{request.path}?user={selected.pk}")
 
     return render(request, "accounts/role_assign.html", {
         "users": users, "selected": selected, "role_choices": User.ROLES,
         "permissions": PERMISSIONS, "role_permissions": ROLE_PERMISSIONS,
-        "selected_perms": ROLE_PERMISSIONS.get(selected.role, []) if selected else [],
+        "selected_perms": sorted(selected.permission_keys) if selected else [],
+        "assignable": STAFF_ASSIGNABLE, "owner_only": OWNER_ONLY,
+        "staff_current": sorted(selected.permission_keys) if selected and selected.role == "staff" else ROLE_PERMISSIONS["staff"],
     })

@@ -4,7 +4,7 @@ from django.db.models import Count, DecimalField, ExpressionWrapper, F, Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
-from core.mixins import staff_required
+from core.mixins import permission_required
 
 from .forms import PurchaseOrderForm, PurchaseOrderItemFormSet, SupplierForm
 from .models import PurchaseOrder, Supplier
@@ -22,7 +22,7 @@ PO_FORM_TEMPLATE = "suppliers/purchaseorder_form.html"
 
 
 # ------------------------------------------------------------------ suppliers
-@staff_required
+@permission_required("suppliers")
 def supplier_list(request):
     suppliers = Supplier.objects.annotate(product_count=Count("products"))
     q = request.GET.get("q", "").strip()
@@ -53,19 +53,19 @@ def _save_supplier(request, supplier, title, subtitle, verb):
     })
 
 
-@staff_required
+@permission_required("suppliers")
 def supplier_add(request):
     return _save_supplier(request, None, "Add Supplier", "Enter the supplier details", "added")
 
 
-@staff_required
+@permission_required("suppliers")
 def supplier_edit(request, pk):
     supplier = get_object_or_404(Supplier, pk=pk)
     return _save_supplier(
         request, supplier, "Update Supplier", "Change the supplier details", "updated")
 
 
-@staff_required
+@permission_required("suppliers")
 def supplier_delete(request, pk):
     """Delete Supplier: refuse if it has 'Ordered' orders, otherwise confirm, then delete."""
     supplier = get_object_or_404(Supplier, pk=pk)
@@ -91,7 +91,7 @@ def supplier_delete(request, pk):
 
 
 # ------------------------------------------------------------ purchase orders
-@staff_required
+@permission_required("suppliers")
 def purchase_order_list(request):
     # item_count and order_total are worked out by the database for each order
     orders = PurchaseOrder.objects.annotate(
@@ -123,7 +123,7 @@ def purchase_order_list(request):
     })
 
 
-@staff_required
+@permission_required("suppliers")
 def purchase_order_detail(request, pk):
     order = get_object_or_404(PurchaseOrder, pk=pk)
     return render(request, "suppliers/purchaseorder_detail.html", {"order": order})
@@ -133,7 +133,7 @@ def _po_page(request, **context):
     return render(request, PO_FORM_TEMPLATE, context)
 
 
-@staff_required
+@permission_required("suppliers")
 def purchase_order_create(request):
     """Record Purchase Order (flowchart 2.2.2.2.4).
 
@@ -199,7 +199,7 @@ def purchase_order_create(request):
     return _po_page(request, **{**base, "po_form": po_form, "formset": formset})
 
 
-@staff_required
+@permission_required("suppliers")
 def purchase_order_edit(request, pk):
     order = get_object_or_404(PurchaseOrder, pk=pk)
     detail_url = reverse("suppliers:po_detail", args=[order.pk])
@@ -245,7 +245,7 @@ def purchase_order_edit(request, pk):
     )
 
 
-@staff_required
+@permission_required("suppliers")
 def purchase_order_cancel(request, pk):
     order = get_object_or_404(PurchaseOrder, pk=pk)
     detail_url = reverse("suppliers:po_detail", args=[order.pk])
@@ -270,7 +270,7 @@ def purchase_order_cancel(request, pk):
     })
 
 
-@staff_required
+@permission_required("suppliers")
 def purchase_order_receive(request, pk):
     order = get_object_or_404(PurchaseOrder, pk=pk)
     detail_url = reverse("suppliers:po_detail", args=[order.pk])

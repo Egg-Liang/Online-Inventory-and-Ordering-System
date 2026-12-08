@@ -39,10 +39,10 @@
       <h3 class="st-panel-title" style="margin-top:22px">Permissions</h3>
       <div class="st-perms">
         {% for key, label in permissions %}
-          <label class="st-perm"><input type="checkbox" data-perm="{{ key }}" tabindex="-1" aria-readonly="true" onclick="return false;"{% if key in selected_perms %} checked{% endif %}> {{ label }}</label>
+          <label class="st-perm"><input type="checkbox" name="perms" value="{{ key }}" data-perm="{{ key }}"{% if key in selected_perms %} checked{% endif %}{% if selected.role != "staff" or key in owner_only %} disabled{% endif %}> {{ label }}{% if key in owner_only %} <span class="st-note" style="margin:0">(Owner only)</span>{% endif %}</label>
         {% endfor %}
       </div>
-      <p class="st-note">Permissions follow the role you choose.</p>
+      <p class="st-note" id="perm-note"></p>
 
       <div class="st-btn-row" style="margin-top:56px">
         <button type="submit" class="st-btn st-btn--primary">Save changes</button>
@@ -50,17 +50,37 @@
       </div>
     </form>
     {{ role_permissions|json_script:"role-perms" }}
+    {{ assignable|json_script:"assignable" }}
+    {{ staff_current|json_script:"staff-current" }}
     <script>
-      // Preview: ticks the checkboxes that the chosen role gets (nothing is saved until you press Save)
+      // Owner and Customer permissions are fixed. For Staff the boxes can be ticked.
+      // Nothing is saved until you press Save changes.
       (function () {
         var map = JSON.parse(document.getElementById("role-perms").textContent);
+        var assignable = JSON.parse(document.getElementById("assignable").textContent);
+        var staffCurrent = JSON.parse(document.getElementById("staff-current").textContent);
         var select = document.getElementById("role");
-        select.addEventListener("change", function () {
-          var allowed = map[select.value] || [];
+        var note = document.getElementById("perm-note");
+        var lastRole = select.value;
+        function apply() {
+          var isStaff = select.value === "staff";
+          var shown = isStaff ? staffCurrent : (map[select.value] || []);
           document.querySelectorAll("[data-perm]").forEach(function (box) {
-            box.checked = allowed.indexOf(box.dataset.perm) !== -1;
+            box.checked = shown.indexOf(box.dataset.perm) !== -1;
+            box.disabled = !(isStaff && assignable.indexOf(box.dataset.perm) !== -1);
+          });
+          note.textContent = isStaff
+            ? "Tick what this staff member may use, then press Save changes."
+            : "Permissions are fixed for this role. Choose Staff to pick them one by one.";
+        }
+        document.querySelectorAll("[data-perm]").forEach(function (box) {
+          box.addEventListener("change", function () {
+            staffCurrent = Array.prototype.filter.call(document.querySelectorAll("[data-perm]"), function (b) { return b.checked; })
+              .map(function (b) { return b.dataset.perm; });
           });
         });
+        select.addEventListener("change", apply);
+        apply();
       })();
     </script>
     {% else %}

@@ -9,7 +9,7 @@
   </div>
   <div class="st-head__actions">
     <a class="st-btn st-btn--ghost" href="{% url 'invoice_list' %}">Back</a>
-    {% if user.role != "customer" and invoice.status == "issued" %}
+    {% if can_manage and invoice.status == "issued" %}
       <a class="st-btn st-btn--ghost" href="{% url 'invoice_cancel' invoice.pk %}">Cancel invoice</a>
     {% endif %}
     <a class="st-btn st-btn--primary" href="{% url 'invoice_pdf' invoice.pk %}">Download PDF</a>

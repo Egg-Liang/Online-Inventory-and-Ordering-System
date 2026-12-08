@@ -27,3 +27,18 @@ def staff_required(view):
     return login_required(wrapper)
 
 
+def permission_required(key):
+    """Like staff_required, but the user must also have the given permission
+    (the checkboxes the Owner ticks on the Assign Roles page)."""
+
+    def decorator(view):
+        @wraps(view)
+        def wrapper(request, *args, **kwargs):
+            user = request.user
+            if not (is_staff_user(user) and user.has_permission(key)):
+                raise PermissionDenied
+            return view(request, *args, **kwargs)
+
+        return login_required(wrapper)
+
+    return decorator
