@@ -1,8 +1,13 @@
 {% extends 'base.html' %}
 
 {% block content %}
+{% if request.user.can_manage_orders %}
+<h2 class="fw-bold mb-1">Orders</h2>
+<p class="text-muted mb-4">All customer orders</p>
+{% else %}
 <h2 class="fw-bold mb-1">My Orders</h2>
 <p class="text-muted mb-4">Your recent orders</p>
+{% endif %}
 
 <div class="card border-0 shadow-sm p-4">
     <div class="card border-0 shadow-sm p-4">
@@ -16,7 +21,7 @@
         <div class="col-md-3">
             <label class="form-label small fw-bold">Status</label>
             <select name="status" class="form-select">
-                <option value="">All status</option>
+                <option value="">All statuses</option>
                 <option value="Pending" {% if request.GET.status == 'Pending' %}selected{% endif %}>Pending</option>
                 <option value="Processing" {% if request.GET.status == 'Processing' %}selected{% endif %}>Preparing</option>
                 <option value="Ready" {% if request.GET.status == 'Ready' %}selected{% endif %}>Ready for Pickup</option>

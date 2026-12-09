@@ -424,3 +424,34 @@ class CustomerHomeTests(Base):
         for u in (self.staff, self.owner):
             self.client.force_login(u); self.assertEqual(self.client.get(reverse("dashboard")).status_code, 200)
             self.assertIn("Dashboard</a>", self.client.get(reverse("dashboard")).content.decode())
+
+
+class WelcomeAndWordingTests(Base):
+    def test_shop_has_welcome_line(self):
+        self.cust.first_name = "Cus"; self.cust.save()
+        self.client.force_login(self.cust)
+        self.assertContains(self.client.get(reverse("shop")), "Welcome, Cus")
+        self.cust.first_name = ""; self.cust.save()
+        self.assertContains(self.client.get(reverse("shop")), "Welcome, c@x.com")
+
+    def test_orders_page_title(self):
+        self.client.force_login(self.staff)
+        r = self.client.get(reverse("order_list")); self.assertContains(r, ">Orders</h2>"); self.assertNotContains(r, "My Orders")
+        self.client.force_login(self.owner)
+        self.assertContains(self.client.get(reverse("order_list")), ">Orders</h2>")
+        self.client.force_login(self.cust)
+        self.assertContains(self.client.get(reverse("order_list")), "My Orders")
+
+    def test_delete_product_rules_and_messages(self):
+        free = Product.objects.create(name="Free", price=1, stock_quantity=1)
+        self.add(self.cust, self.milk, 1); self.checkout(self.cust); o = Order.objects.get()
+        self.client.force_login(self.owner)
+        r = self.client.post(reverse("inventory:product_delete", args=[self.milk.pk]), follow=True)
+        self.assertContains(r, o.order_number); self.assertContains(r, "Complete or cancel")
+        self.assertTrue(Product.objects.filter(pk=self.milk.pk).exists())
+        r = self.client.post(reverse("inventory:product_delete", args=[free.pk]), follow=True)
+        self.assertContains(r, "Product deleted successfully."); self.assertFalse(Product.objects.filter(pk=free.pk).exists())
+        o.status = "Completed"; o.save()
+        self.client.post(reverse("inventory:product_delete", args=[self.milk.pk]))
+        self.assertFalse(Product.objects.filter(pk=self.milk.pk).exists())
+        item = OrderItem.objects.get(); self.assertIsNone(item.product); self.assertEqual(item.product_name, "Milk")

@@ -3,8 +3,8 @@
 {% block content %}
 <div class="st-head">
   <div>
-    <h1 class="st-title">Shop</h1>
-    <p class="st-sub">Choose your products and add them to your cart</p>
+    <h1 class="st-title">Welcome, {{ user.get_full_name|default:user.username }}</h1>
+    <p class="st-sub">Browse products and add them to your cart.</p>
   </div>
   <div class="st-head__actions"><a class="st-btn st-btn--ghost" href="{% url 'cart_detail' %}">View cart</a></div>
 </div>
