@@ -455,3 +455,33 @@ class WelcomeAndWordingTests(Base):
         self.client.post(reverse("inventory:product_delete", args=[self.milk.pk]))
         self.assertFalse(Product.objects.filter(pk=self.milk.pk).exists())
         item = OrderItem.objects.get(); self.assertIsNone(item.product); self.assertEqual(item.product_name, "Milk")
+
+
+class OrderSuccessPageTests(Base):
+    def test_page_starts_with_doctype(self):
+        self.add(self.cust, self.milk, 1)
+        r = self.checkout(self.cust)
+        self.assertEqual(r.status_code, 200); self.assertContains(r, "Order placed successfully")
+        self.assertTrue(r.content.decode().lstrip().startswith("<!DOCTYPE html>"))   # no stray text above the navbar
+
+
+class CancelPopupTests(TestCase):
+    def setUp(self):
+        from django.contrib.auth import get_user_model
+        from orders.models import Order
+        U = get_user_model()
+        self.owner = U.objects.create_user("own_pop", password="x", role="owner")
+        self.order = Order.objects.create(user=self.owner, status="Pending", total_amount=10)
+
+    def test_detail_uses_custom_dialog(self):
+        self.client.force_login(self.owner)
+        html = self.client.get(f"/orders/my-orders/{self.order.id}/").content.decode()
+        self.assertIn("data-confirm-title", html)
+        self.assertNotIn("onsubmit=\"return confirm", html)
+
+    def test_get_shows_confirm_page_and_does_not_cancel(self):
+        self.client.force_login(self.owner)
+        r = self.client.get(f"/orders/my-orders/{self.order.id}/cancel/")
+        self.assertEqual(r.status_code, 200)
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, "Pending")

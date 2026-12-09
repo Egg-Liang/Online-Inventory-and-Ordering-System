@@ -3,7 +3,8 @@ from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.db.models import F, Q
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_POST
+from django.urls import reverse
+from django.views.decorators.http import require_http_methods, require_POST
 
 from cart.models import Cart
 from core.validators import PHONE_ERROR, PHONE_RE
@@ -149,19 +150,31 @@ def update_order_status(request, order_id):
     return redirect('order_detail', order_id=order.id)
 
 
-@require_POST
+@require_http_methods(["GET", "POST"])
 @login_required
 def cancel_order(request, order_id):
     """Cancel an order and put its stock back.
 
     Staff can cancel any open order. A customer can cancel their own order
     only while it is still Pending (staff have not started on it).
+    GET shows a confirmation page (used when JavaScript is off); POST cancels.
     """
     order = get_object_or_404(Order, id=order_id)
     own_pending = order.user_id == request.user.id and order.status == 'Pending'
     if not (request.user.can_manage_orders or own_pending):
         messages.error(request, "You cannot cancel this order.")
         return redirect('order_list')
+    if request.method == 'GET':
+        if order.is_final:
+            messages.error(request, f"Order {order.order_number} is {order.status} and cannot be cancelled.")
+            return redirect('order_detail', order_id=order.id)
+        return render(request, "crud/confirm.html", {
+            "title": "Cancel order?",
+            "message": f"Cancel order {order.order_number}? Its stock will be put back. This action cannot be undone.",
+            "confirm_label": "Yes, cancel order",
+            "confirm_class": "btn-danger",
+            "cancel_url": reverse("order_detail", args=[order.id]),
+        })
     if order.cancel():
         messages.success(request, f"Order {order.order_number} was cancelled.")
     else:

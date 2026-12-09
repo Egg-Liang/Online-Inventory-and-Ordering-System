@@ -120,18 +120,18 @@
                     <button type="submit" class="btn btn-primary w-100 mb-2"{% if order.is_final %} disabled{% endif %}>Update status</button>
                 </form>
                 {% if not order.is_final %}
-                <form method="POST" action="{% url 'cancel_order' order.id %}" onsubmit="return confirm('Cancel this order? Its stock will be put back.');">
-                    {% csrf_token %}
-                    <button type="submit" class="btn btn-danger w-100">Cancel order</button>
-                </form>
+                <a href="{% url 'cancel_order' order.id %}" class="btn btn-danger w-100"
+                   data-confirm-title="Cancel order?"
+                   data-confirm-message="Cancel order {{ order.order_number }}? Its stock will be put back. This action cannot be undone."
+                   data-confirm-label="Yes, cancel order" data-confirm-cancel-label="Keep order" data-confirm-class="st-btn--danger">Cancel order</a>
                 {% endif %}
             </div>
             {% endif %}
             {% if not request.user.can_manage_orders and order.status == 'Pending' %}
-            <form method="POST" action="{% url 'cancel_order' order.id %}" onsubmit="return confirm('Cancel this order?');">
-                {% csrf_token %}
-                <button type="submit" class="btn btn-outline-danger w-100">Cancel my order</button>
-            </form>
+            <a href="{% url 'cancel_order' order.id %}" class="btn btn-outline-danger w-100"
+               data-confirm-title="Cancel your order?"
+               data-confirm-message="Cancel order {{ order.order_number }}? This action cannot be undone."
+               data-confirm-label="Yes, cancel order" data-confirm-cancel-label="Keep order" data-confirm-class="st-btn--danger">Cancel my order</a>
             {% endif %}
             <!-- 👆 管理框结束 -->
 

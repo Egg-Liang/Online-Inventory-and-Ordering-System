@@ -8,6 +8,7 @@
     var title = dialog.querySelector("[data-dialog-title]");
     var message = dialog.querySelector("[data-dialog-message]");
     var ok = dialog.querySelector("[data-dialog-ok]");
+    var cancelBtn = dialog.querySelector("[data-dialog-cancel]");
     document.addEventListener("click", function (e) {
       var link = e.target.closest("[data-confirm-title]");
       if (!link) { return; }
@@ -15,6 +16,7 @@
       title.textContent = link.dataset.confirmTitle;
       message.textContent = link.dataset.confirmMessage || "";
       ok.textContent = link.dataset.confirmLabel || "Confirm";
+      cancelBtn.textContent = link.dataset.confirmCancelLabel || "Cancel";
       ok.className = "st-btn " + (link.dataset.confirmClass || "st-btn--primary");
       form.action = link.getAttribute("href");
       dialog.showModal();
