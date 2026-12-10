@@ -4,7 +4,7 @@ from django.db.models import Q
 
 
 class EmailOrUsernameBackend(ModelBackend):
-    """Let people log in with their email (the Figma design) or their old username."""
+    """Let people log in with their email """
 
     def authenticate(self, request, username=None, password=None, **kwargs):
         User = get_user_model()

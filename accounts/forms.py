@@ -85,7 +85,7 @@ class UserForm(forms.ModelForm):
     phone = forms.CharField(label="Phone", max_length=20, required=False, validators=[validate_phone])
     password = forms.CharField(
         label="Password", required=False, strip=False, widget=forms.PasswordInput,
-        help_text="Required for a new user. Leave blank to keep the current password.")
+        help_text="Required for a new user.")
     role = forms.ChoiceField(label="Role", choices=User.ROLES)
     status = forms.ChoiceField(label="Status", choices=[("active", "Active"), ("inactive", "Inactive")])
 
