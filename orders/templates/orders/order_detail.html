@@ -3,7 +3,6 @@
 {% block content %}
 <style>
     .tracking-card { border-radius: 12px; border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
-    /* 自定义进度条样式 */
     .track { position: relative; background-color: #e9ecef; height: 4px; width: 100%; margin-bottom: 20px; }
     .track .progress-bar-custom { position: absolute; height: 4px; background-color: #198754; transition: width 0.3s; }
     .step { text-align: center; position: relative; z-index: 2; }
@@ -23,11 +22,10 @@
         <a href="{% url 'order_list' %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back to Orders</a>
     </div>
 
-    <!-- 进度条卡片 -->
     <div class="card tracking-card p-4 mb-4">
         <div class="track">
             {% if order.status == 'Pending' %}
-                <div class="progress-bar-custom" style="width: 0%;"></div>
+                <div class="progress-bar-custom" style="width: 20%;"></div>
             {% elif order.status == 'Processing' %}
                 <div class="progress-bar-custom" style="width: 38%;"></div>
             {% elif order.status == 'Ready' %}
@@ -37,7 +35,6 @@
             {% endif %}
         </div>
         
-        <!-- 进度条节点 -->
         <div class="row">
             <div class="col-3 step {% if order.status != 'Pending' and order.status != 'Cancelled' %}active{% endif %}">
                 <div class="step-icon"><i class="bi bi-check-lg"></i></div>
@@ -60,7 +57,6 @@
     </div>
 
     <div class="row">
-        <!-- 左侧：商品明细 -->
         <div class="col-md-8">
             <div class="card tracking-card p-4 mb-4">
                 <h5 class="fw-bold mb-3">Order Items</h5>
@@ -85,7 +81,6 @@
             </div>
         </div>
 
-        <!-- 右侧：追踪信息 + 员工管理框 -->
         <div class="col-md-4">
             <div class="card tracking-card p-4 mb-4">
                 <h5 class="fw-bold mb-3">Tracking Details</h5>
@@ -104,7 +99,6 @@
                 <p class="text-muted small">Store Pickup - Main Branch</p>
             </div>
 
-            <!-- 👇 员工/老板专属的管理框，放在这里刚刚好！ -->
             {% if request.user.can_manage_orders %}
             <div class="card border-0 shadow-sm p-4 mb-4">
                 <h6 class="fw-bold mb-3">Admin Actions</h6>
@@ -133,7 +127,6 @@
                data-confirm-message="Cancel order {{ order.order_number }}? This action cannot be undone."
                data-confirm-label="Yes, cancel order" data-confirm-cancel-label="Keep order" data-confirm-class="st-btn--danger">Cancel my order</a>
             {% endif %}
-            <!-- 👆 管理框结束 -->
 
         </div>
     </div>

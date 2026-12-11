@@ -52,13 +52,11 @@ def _place_order(request, cart, full_name, phone, notes):
 
 @login_required
 def checkout(request):
-    """处理结账逻辑：把购物车变成订单"""
     cart = Cart.objects.filter(user=request.user).first()
     
-    # 如果购物车是空的，不让他结账
     if not cart or not cart.items.exists():
-        messages.warning(request, "您的购物车是空的，快去选购吧！")
-        return redirect('cart_detail') # 跳回购物车页面
+        messages.warning(request, "shopping cart is empty—go ahead and start shopping!")
+        return redirect('cart_detail') 
 
     errors = {}
     values = {
@@ -86,30 +84,25 @@ def checkout(request):
             return render(request, 'orders/order_success.html', {'order': order})
         return redirect('cart_detail')
 
-    # 如果是 GET 请求，展示结账页面（填地址）
     return render(request, 'orders/checkout.html', {'cart': cart, 'errors': errors, 'values': values})
 
 
 @login_required
 def order_list(request):
-    """查看我的订单列表（支持搜索和筛选）"""
     if request.user.can_manage_orders:
         orders = Order.objects.all().order_by('-created_at')
     else:
         orders = Order.objects.filter(user=request.user).order_by('-created_at')
         
-    # 获取前端传过来的搜索词 (q) 和 状态 (status)
     query = request.GET.get('q')
     status = request.GET.get('status')
 
-    # 如果有搜索词，去订单号和客户名字里找
     if query:
         orders = orders.filter(
             Q(order_number__icontains=query) | 
             Q(full_name__icontains=query)
         )
         
-    # 如果有选状态，就筛选状态
     if status:
         orders = orders.filter(status=status)
 
@@ -117,12 +110,10 @@ def order_list(request):
 
 @login_required
 def order_detail(request, order_id):
-    """查看单个订单详情（包含物流追踪）"""
     order = get_object_or_404(Order, id=order_id)
     
-    # 安全防护：普通客户不能看别人的订单
     if not request.user.can_manage_orders and order.user != request.user:
-        messages.error(request, "您无权查看此订单。")
+        messages.error(request, "You do not have permission to view this order.")
         return redirect('order_list')
 
     return render(request, 'orders/order_detail.html', {'order': order})

@@ -4,18 +4,16 @@ from django.conf import settings
 from inventory.models import Product
 
 class Cart(models.Model):
-    """购物车主表"""
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='cart')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
-        return f"{self.user.username} 的购物车"
+        return f"{self.user.username} cart"
 
     @property
     def get_total_price(self):
-        """自动计算购物车内所有商品的总价"""
-        cart_items = self.items.all() # 找到所有关联的明细
+        cart_items = self.items.all() 
         total = sum(item.get_total_price for item in cart_items)
         return total
 
@@ -41,26 +39,23 @@ class Cart(models.Model):
 
     @property
     def get_total_quantity(self):
-        """自动计算购物车内一共有多少件商品"""
         cart_items = self.items.all()
         total = sum(item.quantity for item in cart_items)
         return total
 
 
 class CartItem(models.Model):
-    """购物车里的具体商品明细"""
     cart = models.ForeignKey(Cart, on_delete=models.CASCADE, related_name='items')
     
     # The real product. Stock is checked and reduced through this link.
     product = models.ForeignKey(Product, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     product_name = models.CharField(max_length=100)
-    unit_price = models.DecimalField(max_digits=10, decimal_places=2) # 单价
-    quantity = models.PositiveIntegerField(default=1) # 数量，只能是正数
+    unit_price = models.DecimalField(max_digits=10, decimal_places=2) 
+    quantity = models.PositiveIntegerField(default=1) 
 
     def __str__(self):
         return f"{self.quantity} x {self.product_name}"
 
     @property
     def get_total_price(self):
-        """计算这一项商品的总价（单价 x 数量）"""
         return self.unit_price * self.quantity
